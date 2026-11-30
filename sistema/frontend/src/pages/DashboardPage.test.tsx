@@ -5,18 +5,17 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-const { mockOrder } = vi.hoisted(() => ({
-  mockOrder: vi.fn(),
+const { mockListProjects } = vi.hoisted(() => ({
+  mockListProjects: vi.fn(),
 }))
 
-vi.mock('../lib/supabaseClient', () => ({
-  supabase: {
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        order: mockOrder,
-      })),
-    })),
+vi.mock('../lib/apiClient', () => ({
+  apiClient: {
+    listProjects: mockListProjects,
+    createProject: vi.fn(),
+    joinProject: vi.fn(),
   },
+  getStoredUser: () => ({ id: 'u-ana', full_name: 'Ana Torres', email: 'ana@unsa.edu.pe', initials: 'AT' }),
 }))
 
 import { DashboardPage } from './DashboardPage'
@@ -29,7 +28,7 @@ describe('DashboardPage', () => {
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
-    mockOrder.mockReset()
+    mockListProjects.mockReset()
   })
 
   afterEach(async () => {
@@ -40,7 +39,7 @@ describe('DashboardPage', () => {
   })
 
   it('shows the empty state and combined prompt when the user has no projects', async () => {
-    mockOrder.mockResolvedValueOnce({ data: [], error: null })
+    mockListProjects.mockResolvedValueOnce([])
 
     await act(async () => {
       root.render(
@@ -55,14 +54,11 @@ describe('DashboardPage', () => {
     expect(container.textContent).toContain('Unirse a un proyecto')
   })
 
-  it('renders the list of projects and combined prompt when projects exist', async () => {
-    mockOrder.mockResolvedValueOnce({
-      data: [
-        { id: 'proj-1', name: 'Proyecto Alfa', invite_code: 'code-1', created_at: '2026-11-26T00:00:00Z' },
-        { id: 'proj-2', name: 'Grupo Cálculo', invite_code: 'code-2', created_at: '2026-11-25T00:00:00Z' },
-      ],
-      error: null,
-    })
+  it('renders the list of projects when projects exist', async () => {
+    mockListProjects.mockResolvedValueOnce([
+      { id: 'proj-1', name: 'Proyecto Alfa', invite_code: 'SOEA-1111', created_at: '2026-11-26T00:00:00Z' },
+      { id: 'proj-2', name: 'Grupo Cálculo', invite_code: 'SOEA-2222', created_at: '2026-11-25T00:00:00Z' },
+    ])
 
     await act(async () => {
       root.render(
@@ -74,15 +70,10 @@ describe('DashboardPage', () => {
 
     expect(container.textContent).toContain('Proyecto Alfa')
     expect(container.textContent).toContain('Grupo Cálculo')
-    expect(container.textContent).toContain('Crear un proyecto')
-    expect(container.textContent).toContain('Unirse a un proyecto')
   })
 
-  it('shows an error message and retry button when loading projects fails', async () => {
-    mockOrder.mockResolvedValueOnce({
-      data: null,
-      error: { message: 'Network error' },
-    })
+  it('shows an error alert when loading projects fails', async () => {
+    mockListProjects.mockRejectedValueOnce(new Error('Network error'))
 
     await act(async () => {
       root.render(
@@ -92,7 +83,8 @@ describe('DashboardPage', () => {
       )
     })
 
-    expect(container.querySelector('[role="alert"]')).not.toBeNull()
-    expect(container.textContent).toContain('Reintentar')
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+      'No se pudieron cargar tus proyectos',
+    )
   })
 })

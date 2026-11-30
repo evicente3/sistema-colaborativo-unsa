@@ -3,7 +3,7 @@
 ## Stack
 - **Frontend:** React + TypeScript (responsive web for mobile and desktop, under `sistema/frontend/`).
 - **Styling:** Tailwind CSS (fast responsive UI without custom CSS overhead).
-- **Backend & Auth:** Supabase (PostgreSQL, Google OAuth, Row-Level Security).
+- **Backend & Persistence (Local Demo):** Lightweight Node.js HTTP server (`sistema/server/index.mjs`) persisting normalized tables as plain-text JSON files (`sistema/data/usuarios.json`, `proyectos.json`, `integrantes.json`, `tareas.json`, `dependencias.json`). Target cloud schema remains compatible with Supabase/PostgreSQL.
 - **Domain logic:** Pure TypeScript module (`sistema/frontend/src/domain/`), independent of React and Supabase, unit-tested with Vitest.
 
 ## Architecture rules (never violate)

@@ -4,16 +4,16 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-const { mockSignInWithOAuth } = vi.hoisted(() => ({
-  mockSignInWithOAuth: vi.fn(),
+const { mockListUsers, mockSetStoredUser } = vi.hoisted(() => ({
+  mockListUsers: vi.fn(),
+  mockSetStoredUser: vi.fn(),
 }))
 
-vi.mock('../lib/supabaseClient', () => ({
-  supabase: {
-    auth: {
-      signInWithOAuth: mockSignInWithOAuth,
-    },
+vi.mock('../lib/apiClient', () => ({
+  apiClient: {
+    listUsers: mockListUsers,
   },
+  setStoredUser: mockSetStoredUser,
 }))
 
 import { LoginPage } from './LoginPage'
@@ -26,7 +26,11 @@ describe('LoginPage', () => {
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
-    mockSignInWithOAuth.mockReset()
+    mockListUsers.mockReset()
+    mockSetStoredUser.mockReset()
+    mockListUsers.mockResolvedValue([
+      { id: 'u-ana', full_name: 'Ana Torres', email: 'ana@unsa.edu.pe', initials: 'AT' },
+    ])
   })
 
   afterEach(async () => {
@@ -36,22 +40,17 @@ describe('LoginPage', () => {
     container.remove()
   })
 
-  it('renders the Spanish Google sign-in button', async () => {
+  it('renders the Spanish sign-in button and local user selector', async () => {
     await act(async () => {
       root.render(<LoginPage />)
     })
 
     const button = container.querySelector('button')
-    expect(button).not.toBeNull()
     expect(button?.textContent).toContain('Iniciar sesión con Google')
+    expect(container.querySelector('#local-user-select')).not.toBeNull()
   })
 
-  it('calls signInWithOAuth with google provider and stays silent when cancelled', async () => {
-    mockSignInWithOAuth.mockResolvedValueOnce({
-      data: { provider: 'google', url: null },
-      error: { message: 'popup_closed_by_user' },
-    })
-
+  it('stores the selected local user on sign-in click', async () => {
     await act(async () => {
       root.render(<LoginPage />)
     })
@@ -61,32 +60,11 @@ describe('LoginPage', () => {
       button.click()
     })
 
-    expect(mockSignInWithOAuth).toHaveBeenCalledWith({
-      provider: 'google',
-      options: { redirectTo: window.location.origin },
+    expect(mockSetStoredUser).toHaveBeenCalledWith({
+      id: 'u-ana',
+      full_name: 'Ana Torres',
+      email: 'ana@unsa.edu.pe',
+      initials: 'AT',
     })
-    // Silent cancel: no error alert should be shown, button stays enabled.
-    expect(container.querySelector('[role="alert"]')).toBeNull()
-    expect(button.disabled).toBe(false)
-  })
-
-  it('shows a generic error message when signInWithOAuth fails with a network error', async () => {
-    mockSignInWithOAuth.mockResolvedValueOnce({
-      data: { provider: 'google', url: null },
-      error: { message: 'Network request failed' },
-    })
-
-    await act(async () => {
-      root.render(<LoginPage />)
-    })
-
-    const button = container.querySelector('button')!
-    await act(async () => {
-      button.click()
-    })
-
-    const alert = container.querySelector('[role="alert"]')
-    expect(alert).not.toBeNull()
-    expect(button.disabled).toBe(false)
   })
 })

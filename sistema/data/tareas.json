@@ -1,0 +1,102 @@
+[
+  {
+    "id": "objective",
+    "project_id": "volunteer",
+    "title": "Definir el objetivo",
+    "assignee_id": "u-ana",
+    "start_date": "2026-11-20",
+    "due_date": "2026-11-22",
+    "status": "Hechas",
+    "note": ""
+  },
+  {
+    "id": "team",
+    "project_id": "volunteer",
+    "title": "Reunir al equipo",
+    "assignee_id": "u-diego",
+    "start_date": "2026-11-21",
+    "due_date": "2026-11-23",
+    "status": "Hechas",
+    "note": ""
+  },
+  {
+    "id": "confirm-space",
+    "project_id": "volunteer",
+    "title": "Confirmar el espacio",
+    "assignee_id": "u-ana",
+    "start_date": "2026-11-22",
+    "due_date": "2026-11-24",
+    "status": "En curso",
+    "note": "El espacio todavía no ha confirmado disponibilidad."
+  },
+  {
+    "id": "contact-volunteers",
+    "project_id": "volunteer",
+    "title": "Contactar a voluntarios",
+    "assignee_id": "u-diego",
+    "start_date": "2026-11-24",
+    "due_date": "2026-11-30",
+    "status": "En curso",
+    "note": "Esperando lista final de participantes."
+  },
+  {
+    "id": "materials",
+    "project_id": "volunteer",
+    "title": "Preparar lista de materiales",
+    "assignee_id": "u-lucia",
+    "start_date": "2026-11-25",
+    "due_date": "2026-12-03",
+    "status": "Por hacer",
+    "note": ""
+  },
+  {
+    "id": "shifts",
+    "project_id": "volunteer",
+    "title": "Organizar los turnos",
+    "assignee_id": "u-mateo",
+    "start_date": "2026-11-27",
+    "due_date": "2026-12-05",
+    "status": "Por hacer",
+    "note": ""
+  },
+  {
+    "id": "publish-call",
+    "project_id": "volunteer",
+    "title": "Publicar la convocatoria",
+    "assignee_id": "u-lucia",
+    "start_date": "2026-11-25",
+    "due_date": "2026-12-04",
+    "status": "Bloqueadas",
+    "note": ""
+  },
+  {
+    "id": "setup",
+    "project_id": "volunteer",
+    "title": "Planificar el montaje",
+    "assignee_id": "u-mateo",
+    "start_date": "2026-11-26",
+    "due_date": "2026-12-06",
+    "status": "Bloqueadas",
+    "note": ""
+  },
+  {
+    "id": "g-1",
+    "project_id": "garden",
+    "title": "Definir el espacio",
+    "assignee_id": "u-ana",
+    "start_date": "2026-11-20",
+    "due_date": "2026-11-25",
+    "status": "Hechas",
+    "note": ""
+  },
+  {
+    "id": "g-2",
+    "project_id": "garden",
+    "title": "Comprar herramientas",
+    "assignee_id": "u-diego",
+    "start_date": "2026-11-26",
+    "due_date": "2026-12-05",
+    "status": "Por hacer",
+    "note": ""
+  }
+]
