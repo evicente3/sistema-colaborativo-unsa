@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Check, LockKeyhole, Users } from 'lucide-react'
+import { isDemoMode, setDemoSignedIn } from '../lib/demoData'
 import { supabase } from '../lib/supabaseClient'
 
 const CANCELLED_ERROR_CODES = ['popup_closed_by_user', 'access_denied', 'cancelled']
@@ -13,6 +15,10 @@ export function LoginPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   async function handleGoogleSignIn() {
+    if (isDemoMode) {
+      setDemoSignedIn(true)
+      return
+    }
     setIsLoading(true)
     setErrorMessage(null)
 
@@ -35,55 +41,94 @@ export function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-surface px-4 py-12">
-      <div className="w-full max-w-md rounded-card border border-border bg-surface-card p-6 shadow-card sm:p-8">
-        <div className="mb-6 flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-control bg-primary text-base font-bold text-on-primary"
-          >
-            TG
+    <main className="soea-app login-app">
+      <header className="topbar login-topbar">
+        <div className="brand" aria-label="SOEA">
+          <span className="brand-mark">S</span>
+          <span>SOEA</span>
+        </div>
+      </header>
+
+      <section className="login-layout">
+        <div className="login-story">
+          <span className="eyebrow">
+            <span className="status-dot" /> COLABORACIÓN CON PROPÓSITO
           </span>
-          <div>
-            <h1 className="text-2xl font-bold leading-tight text-text-main">
-              Tablero de grupos
-            </h1>
-            <p className="text-xs font-semibold text-text-muted">
-              Sistema Colaborativo UNSA
-            </p>
+          <h1>El trabajo en equipo, con más claridad.</h1>
+          <p>
+            Organiza proyectos colaborativos, acuerda próximos pasos y haz seguimiento a cada
+            entrega sin perder información.
+          </p>
+          <div className="login-benefits">
+            <span>
+              <Check size={14} /> Proyectos, tareas y dependencias en un mismo lugar
+            </span>
+            <span>
+              <Check size={14} /> Bloqueo automático y alertas para anticiparse a retrasos
+            </span>
+            <span>
+              <Check size={14} /> Un espacio compartido y claro para tu equipo
+            </span>
+          </div>
+          <div className="login-proof">
+            <div className="proof-avatars">
+              <span className="avatar">AT</span>
+              <span className="avatar avatar-dr">DR</span>
+              <span className="avatar avatar-lv">LV</span>
+              <span className="avatar avatar-ml">ML</span>
+            </div>
+            <span>
+              Equipos que organizan buenas ideas
+              <br />
+              <strong>y las convierten en acciones.</strong>
+            </span>
           </div>
         </div>
 
-        <p className="mb-6 text-sm leading-relaxed text-text-muted">
-          Inicia sesión para organizar y seguir el trabajo de tu grupo.
-        </p>
-
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          disabled={isLoading}
-          className="flex w-full items-center justify-center gap-2.5 rounded-control bg-primary px-4 py-3 text-sm font-semibold text-on-primary transition-opacity hover:opacity-95 disabled:opacity-60"
-        >
-          <svg
-            aria-hidden="true"
-            className="h-4 w-4 shrink-0"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
-            <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z" />
-          </svg>
-          <span>{isLoading ? 'Conectando...' : 'Iniciar sesión con Google'}</span>
-        </button>
-
-        {errorMessage && (
-          <p
-            role="alert"
-            className="mt-4 rounded-control bg-alert-late-soft px-3 py-2 text-sm font-semibold text-alert-late-text"
-          >
-            {errorMessage}
+        <section className="login-card" aria-labelledby="login-title">
+          <div className="login-card-brand">
+            <span className="brand-mark">S</span>
+          </div>
+          <span className="eyebrow login-card-eyebrow">BIENVENIDA A SOEA</span>
+          <h2 id="login-title">Inicia sesión</h2>
+          <p className="login-card-copy">
+            Accede a tus proyectos y organiza el trabajo con tu equipo.
           </p>
-        )}
-      </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleSignIn}
+            disabled={isLoading}
+            className="google-button disabled:opacity-60"
+          >
+            <span className="google-g" aria-hidden="true">
+              G
+            </span>
+            <span>{isLoading ? 'Conectando...' : 'Iniciar sesión con Google'}</span>
+          </button>
+
+          {errorMessage && (
+            <p
+              role="alert"
+              className="mt-4 rounded-control bg-alert-late-soft px-3 py-2 text-xs font-semibold text-alert-late-text"
+            >
+              {errorMessage}
+            </p>
+          )}
+
+          <p className="login-demo">
+            <LockKeyhole size={12} /> Acceso seguro con tu cuenta de Google.
+          </p>
+          <div className="login-privacy">
+            <Users size={13} /> Tus proyectos solo son visibles para sus integrantes.
+          </div>
+        </section>
+      </section>
+
+      <footer className="login-footer">
+        <span>© SOEA · Sistema Colaborativo</span>
+        <span>UNSA · EPIS 2026</span>
+      </footer>
     </main>
   )
 }

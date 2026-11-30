@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { AppLayout } from './components/AppLayout'
+import { isDemoMode, isDemoSignedIn, setDemoSignedIn } from './lib/demoData'
 import { supabase } from './lib/supabaseClient'
 import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
@@ -12,6 +13,20 @@ function useAuthSession() {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
+    if (isDemoMode) {
+      const syncDemo = () => {
+        setSession(
+          isDemoSignedIn()
+            ? ({ user: { id: 'u-ana', email: 'ana@unsa.edu.pe' } } as Session)
+            : null,
+        )
+        setIsLoading(false)
+      }
+      syncDemo()
+      window.addEventListener('soea-demo-auth', syncDemo)
+      return () => window.removeEventListener('soea-demo-auth', syncDemo)
+    }
+
     let isMounted = true
 
     supabase.auth.getSession().then(({ data }) => {
@@ -57,6 +72,10 @@ function RequireAuth({ session, isLoading, children }: RouteGuardProps) {
   const [signOutError, setSignOutError] = useState<string | null>(null)
 
   const handleSignOut = async () => {
+    if (isDemoMode) {
+      setDemoSignedIn(false)
+      return
+    }
     setIsSigningOut(true)
     setSignOutError(null)
 

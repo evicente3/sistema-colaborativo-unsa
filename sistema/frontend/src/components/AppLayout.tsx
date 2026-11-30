@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { type ReactNode } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 
 export interface AppLayoutProps {
@@ -7,6 +8,16 @@ export interface AppLayoutProps {
   onSignOut: () => void | Promise<void>
   isSigningOut?: boolean
   signOutError?: string | null
+}
+
+function initialsFromEmail(email?: string | null): string {
+  if (!email) return 'US'
+  const local = email.split('@')[0] ?? 'US'
+  const parts = local.split(/[._-]/).filter(Boolean)
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase()
+  }
+  return local.slice(0, 2).toUpperCase()
 }
 
 export function AppLayout({
@@ -18,65 +29,57 @@ export function AppLayout({
 }: AppLayoutProps) {
   const location = useLocation()
   const isProjectRoute = location.pathname.startsWith('/projects/')
+  const initials = initialsFromEmail(userEmail)
 
   return (
-    <div className="min-h-screen bg-surface text-text-main">
-      <header className="border-b border-border bg-surface-card">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/dashboard"
-              className="flex items-center gap-2 text-lg font-bold tracking-tight text-text-main hover:text-primary transition-colors"
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-control bg-primary text-sm font-bold text-on-primary"
-              >
-                TG
-              </span>
-              <span>Tablero de grupos</span>
-            </Link>
+    <div className="soea-app overview-app">
+      <header className="topbar overview-topbar">
+        <Link className="brand" to="/dashboard" aria-label="SOEA">
+          <span className="brand-mark">S</span>
+          <span>SOEA</span>
+        </Link>
 
-            {isProjectRoute && (
-              <Link
-                to="/dashboard"
-                className="hidden sm:inline-flex items-center gap-1 rounded-control px-2.5 py-1 text-sm font-semibold text-text-muted hover:bg-surface hover:text-text-main transition-colors"
-              >
-                ← Panel
-              </Link>
-            )}
-          </div>
+        <span className="top-divider" />
 
-          <div className="flex items-center gap-3">
-            {userEmail && (
-              <span className="hidden sm:inline-flex items-center rounded-full bg-surface px-3 py-1 text-xs font-semibold text-text-muted border border-border">
-                {userEmail}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => void onSignOut()}
-              disabled={isSigningOut}
-              className="rounded-control border border-border bg-surface-card px-3 py-1.5 text-sm font-semibold text-text-main hover:bg-surface disabled:opacity-60 transition-colors"
-            >
-              Cerrar sesión
-            </button>
-          </div>
+        <nav className="overview-nav" aria-label="Navegación principal">
+          <Link to="/dashboard" className={!isProjectRoute ? 'nav-current' : ''}>
+            Proyectos
+          </Link>
+        </nav>
+
+        <div className="top-actions">
+          <details className="profile-menu">
+            <summary className="profile-trigger" aria-label="Cuenta de usuario">
+              <span className="avatar">{initials}</span>
+              {userEmail && <span className="hidden sm:inline">{userEmail}</span>}
+              <ChevronDown size={13} />
+            </summary>
+            <div className="profile-dropdown">
+              {userEmail && <span className="profile-dropdown-name">{userEmail}</span>}
+              <button
+                type="button"
+                onClick={() => void onSignOut()}
+                disabled={isSigningOut}
+              >
+                Cerrar sesión
+              </button>
+            </div>
+          </details>
         </div>
-
-        {signOutError && (
-          <div className="mx-auto max-w-[1200px] px-4 pb-3 sm:px-6">
-            <p
-              role="alert"
-              className="rounded-control bg-alert-late-soft px-3 py-2 text-sm font-semibold text-alert-late-text"
-            >
-              {signOutError}
-            </p>
-          </div>
-        )}
       </header>
 
-      <div className="mx-auto w-full max-w-[1200px] px-4 py-6 sm:px-6 sm:py-8">
+      {signOutError && (
+        <div className="mx-auto max-w-[1278px] px-4 pt-3 sm:px-6">
+          <p
+            role="alert"
+            className="rounded-control bg-alert-late-soft px-3 py-2 text-xs font-semibold text-alert-late-text"
+          >
+            {signOutError}
+          </p>
+        </div>
+      )}
+
+      <div className="mx-auto w-full max-w-[1278px] px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </div>
     </div>

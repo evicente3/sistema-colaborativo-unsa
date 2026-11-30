@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowRight, CalendarDays, FolderKanban, Search, SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { CreateOrJoinProject } from '../components/CreateOrJoinProject'
+import { formatShortDate } from '../domain/tasks'
+import { DEMO_PROJECTS, isDemoMode } from '../lib/demoData'
 import { supabase } from '../lib/supabaseClient'
 
 export interface ProjectSummary {
@@ -14,8 +17,15 @@ export function DashboardPage() {
   const [projects, setProjects] = useState<ProjectSummary[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
 
   const loadProjects = useCallback(async () => {
+    if (isDemoMode) {
+      setProjects(DEMO_PROJECTS)
+      setIsLoading(false)
+      return
+    }
+
     setIsLoading(true)
     setErrorMessage(null)
 
@@ -42,14 +52,36 @@ export function DashboardPage() {
     void loadProjects()
   }, [loadProjects])
 
+  const visibleProjects = useMemo(
+    () =>
+      projects.filter((project) =>
+        project.name.toLowerCase().includes(search.trim().toLowerCase()),
+      ),
+    [projects, search],
+  )
+
   return (
     <main data-testid="dashboard-page" className="space-y-8">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-text-main">Mis proyectos</h1>
-        <p className="text-sm text-text-muted">
-          Entra a un espacio compartido o crea uno nuevo para tu grupo.
-        </p>
-      </div>
+      <section className="projects-welcome">
+        <div>
+          <span className="eyebrow">
+            <span className="status-dot" /> ESPACIO DE TRABAJO
+          </span>
+          <h1>Tus proyectos</h1>
+          <p>Entra a un espacio compartido o crea uno nuevo para tu grupo.</p>
+        </div>
+      </section>
+
+      <section className="projects-summary" aria-label="Resumen de proyectos">
+        <div>
+          <span className="summary-number">{projects.length}</span>
+          <span>{projects.length === 1 ? 'proyecto' : 'proyectos'}</span>
+        </div>
+        <div className="summary-right">
+          <span className="summary-live-dot" />
+          <span>Espacios colaborativos activos</span>
+        </div>
+      </section>
 
       {isLoading && (
         <div className="rounded-card border border-border bg-surface-card p-6 text-sm font-semibold text-text-muted shadow-card">
@@ -66,7 +98,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => void loadProjects()}
-            className="rounded-control bg-surface-card px-3 py-1.5 text-sm font-semibold text-alert-late-text border border-alert-late/30 hover:bg-white transition-colors"
+            className="secondary-button"
           >
             Reintentar
           </button>
@@ -74,34 +106,67 @@ export function DashboardPage() {
       )}
 
       {!isLoading && !errorMessage && projects.length === 0 && (
-        <div className="rounded-card border border-dashed border-border bg-surface-card p-6 text-center shadow-card sm:p-8">
-          <p className="text-base font-semibold text-text-main">
-            Aún no perteneces a ningún proyecto.
-          </p>
-          <p className="mt-1 text-sm text-text-muted">
-            Crea un proyecto nuevo o únete con un código de invitación abajo.
-          </p>
+        <div className="projects-empty">
+          <FolderKanban size={24} className="mx-auto" />
+          <h2>Aún no perteneces a ningún proyecto.</h2>
+          <p>Crea un proyecto nuevo o únete con un código de invitación abajo.</p>
         </div>
       )}
 
       {!isLoading && !errorMessage && projects.length > 0 && (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project) => (
-            <li key={project.id}>
-              <Link
-                to={`/projects/${project.id}`}
-                className="group flex h-full flex-col justify-between rounded-card border border-border bg-surface-card p-5 shadow-card transition-colors hover:border-primary"
-              >
-                <span className="break-words text-lg font-bold text-text-main group-hover:text-primary transition-colors">
-                  {project.name}
-                </span>
-                <span className="mt-4 inline-flex items-center text-xs font-semibold text-primary">
-                  Abrir tablero →
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="projects-tools">
+            <label className="project-search" aria-label="Buscar proyectos">
+              <Search size={14} />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Buscar proyectos..."
+              />
+            </label>
+            <div className="project-filter">
+              <SlidersHorizontal size={13} />
+              <span>Todos los proyectos</span>
+            </div>
+            <span className="sort-label">Ordenados por creación reciente</span>
+          </div>
+
+          {visibleProjects.length === 0 ? (
+            <div className="projects-empty">
+              <FolderKanban size={22} className="mx-auto" />
+              <h2>No hay proyectos que coincidan con tu búsqueda</h2>
+              <p>Prueba con otro nombre o limpia el buscador.</p>
+            </div>
+          ) : (
+            <ul className="projects-grid">
+              {visibleProjects.map((project) => (
+                <li key={project.id} className="project-card">
+                  <div className="project-card-top">
+                    <span className="project-state state-active">
+                      <i /> En curso
+                    </span>
+                  </div>
+                  <h2>{project.name}</h2>
+                  <p className="project-card-description">
+                    Espacio compartido para coordinar tareas, dependencias y plazos del equipo.
+                  </p>
+                  <div className="project-card-meta">
+                    <span>
+                      <CalendarDays size={12} /> Creado {formatShortDate(project.created_at.slice(0, 10))}
+                    </span>
+                  </div>
+                  <div className="project-card-footer">
+                    <span className="text-[10px] text-text-muted">Código disponible dentro</span>
+                    <Link to={`/projects/${project.id}`} className="project-open-link">
+                      Abrir proyecto <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
 
       <CreateOrJoinProject />

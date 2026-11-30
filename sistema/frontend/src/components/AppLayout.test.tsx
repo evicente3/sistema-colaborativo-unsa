@@ -37,7 +37,7 @@ describe('AppLayout', () => {
       )
     })
 
-    expect(container.textContent).toContain('Tablero de grupos')
+    expect(container.textContent).toContain('SOEA')
     expect(container.textContent).toContain('ana@unsa.edu.pe')
     expect(container.querySelector('[data-testid="child-content"]')).not.toBeNull()
 
