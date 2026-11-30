@@ -3,15 +3,7 @@ import { ArrowRight, CalendarDays, FolderKanban, Search, SlidersHorizontal } fro
 import { Link } from 'react-router-dom'
 import { CreateOrJoinProject } from '../components/CreateOrJoinProject'
 import { formatShortDate } from '../domain/tasks'
-import { DEMO_PROJECTS, isDemoMode } from '../lib/demoData'
-import { supabase } from '../lib/supabaseClient'
-
-export interface ProjectSummary {
-  id: string
-  name: string
-  invite_code: string
-  created_at: string
-}
+import { apiClient, getStoredUser, type ProjectSummary } from '../lib/apiClient'
 
 export function DashboardPage() {
   const [projects, setProjects] = useState<ProjectSummary[]>([])
@@ -20,27 +12,13 @@ export function DashboardPage() {
   const [search, setSearch] = useState('')
 
   const loadProjects = useCallback(async () => {
-    if (isDemoMode) {
-      setProjects(DEMO_PROJECTS)
-      setIsLoading(false)
-      return
-    }
-
     setIsLoading(true)
     setErrorMessage(null)
 
     try {
-      const { data, error } = await supabase
-        .from('projects')
-        .select('id, name, invite_code, created_at')
-        .order('created_at', { ascending: false })
-
-      if (error) {
-        setErrorMessage('No se pudieron cargar tus proyectos. Intenta de nuevo.')
-        return
-      }
-
-      setProjects(data ?? [])
+      const userId = getStoredUser()?.id ?? 'u-ana'
+      const data = await apiClient.listProjects(userId)
+      setProjects(data)
     } catch {
       setErrorMessage('No se pudieron cargar tus proyectos. Intenta de nuevo.')
     } finally {
@@ -79,7 +57,7 @@ export function DashboardPage() {
         </div>
         <div className="summary-right">
           <span className="summary-live-dot" />
-          <span>Espacios colaborativos activos</span>
+          <span>Conectado a JSON local</span>
         </div>
       </section>
 
@@ -95,11 +73,7 @@ export function DashboardPage() {
           className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-alert-late/25 bg-alert-late-soft p-4 text-alert-late-text"
         >
           <p className="text-sm font-semibold">{errorMessage}</p>
-          <button
-            type="button"
-            onClick={() => void loadProjects()}
-            className="secondary-button"
-          >
+          <button type="button" onClick={() => void loadProjects()} className="secondary-button">
             Reintentar
           </button>
         </div>
@@ -143,21 +117,27 @@ export function DashboardPage() {
               {visibleProjects.map((project) => (
                 <li key={project.id} className="project-card">
                   <div className="project-card-top">
-                    <span className="project-state state-active">
-                      <i /> En curso
+                    <span
+                      className={`project-state ${
+                        project.status === 'Completado' ? 'state-complete' : 'state-active'
+                      }`}
+                    >
+                      <i /> {project.status ?? 'En curso'}
                     </span>
                   </div>
                   <h2>{project.name}</h2>
                   <p className="project-card-description">
-                    Espacio compartido para coordinar tareas, dependencias y plazos del equipo.
+                    {project.goal ||
+                      'Espacio compartido para coordinar tareas, dependencias y plazos del equipo.'}
                   </p>
                   <div className="project-card-meta">
                     <span>
-                      <CalendarDays size={12} /> Creado {formatShortDate(project.created_at.slice(0, 10))}
+                      <CalendarDays size={12} /> Creado{' '}
+                      {formatShortDate(project.created_at.slice(0, 10))}
                     </span>
                   </div>
                   <div className="project-card-footer">
-                    <span className="text-[10px] text-text-muted">Código disponible dentro</span>
+                    <span className="text-[10px] text-text-muted">Código: {project.invite_code}</span>
                     <Link to={`/projects/${project.id}`} className="project-open-link">
                       Abrir proyecto <ArrowRight size={13} />
                     </Link>

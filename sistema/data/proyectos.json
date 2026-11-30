@@ -1,0 +1,18 @@
+[
+  {
+    "id": "volunteer",
+    "name": "Jornada de voluntariado",
+    "goal": "Coordinar los materiales y el equipo para la jornada comunitaria.",
+    "invite_code": "SOEA-24NV",
+    "status": "En curso",
+    "created_at": "2026-11-20T10:00:00Z"
+  },
+  {
+    "id": "garden",
+    "name": "Huerto comunitario",
+    "goal": "Preparar un espacio verde y accesible para el barrio.",
+    "invite_code": "SOEA-88HU",
+    "status": "En curso",
+    "created_at": "2026-11-18T10:00:00Z"
+  }
+]

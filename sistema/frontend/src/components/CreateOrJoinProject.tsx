@@ -1,14 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { supabase } from '../lib/supabaseClient'
-
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-type JoinProjectResult = {
-  status: 'joined' | 'already_member' | 'not_found'
-  project_id: string | null
-}
+import { apiClient, getStoredUser } from '../lib/apiClient'
 
 export function CreateOrJoinProject() {
   const navigate = useNavigate()
@@ -34,38 +26,18 @@ export function CreateOrJoinProject() {
     setCreateError(null)
 
     try {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-
+      const user = getStoredUser()
       if (!user) {
         setCreateError('No se pudo verificar tu sesión. Intenta de nuevo.')
         return
       }
 
-      // Generate the project UUID client-side so we don't need INSERT ... RETURNING,
-      // which would trigger the SELECT RLS policy before the creator is in project_members.
-      const projectId = crypto.randomUUID()
+      const created = await apiClient.createProject({
+        name: trimmedName,
+        userId: user.id,
+      })
 
-      const { error: projectError } = await supabase
-        .from('projects')
-        .insert({ id: projectId, name: trimmedName })
-
-      if (projectError) {
-        setCreateError('No se pudo crear el proyecto. Intenta de nuevo.')
-        return
-      }
-
-      const { error: memberError } = await supabase
-        .from('project_members')
-        .insert({ project_id: projectId, user_id: user.id })
-
-      if (memberError) {
-        setCreateError('No se pudo crear el proyecto. Intenta de nuevo.')
-        return
-      }
-
-      navigate(`/projects/${projectId}`)
+      navigate(`/projects/${created.id}`)
     } catch {
       setCreateError('No se pudo crear el proyecto. Intenta de nuevo.')
     } finally {
@@ -80,7 +52,7 @@ export function CreateOrJoinProject() {
     setJoinError(null)
     setJoinInfo(null)
 
-    if (!UUID_REGEX.test(trimmedCode)) {
+    if (!trimmedCode) {
       setJoinError('Código de invitación no válido.')
       return
     }
@@ -88,18 +60,18 @@ export function CreateOrJoinProject() {
     setIsJoining(true)
 
     try {
-      const { data, error } = await supabase.rpc('join_project_by_invite', {
-        invite: trimmedCode,
-      })
-
-      if (error) {
-        setJoinError('No se pudo unir al proyecto. Intenta de nuevo.')
+      const user = getStoredUser()
+      if (!user) {
+        setJoinError('No se pudo verificar tu sesión. Intenta de nuevo.')
         return
       }
 
-      const result = data as JoinProjectResult | null
+      const result = await apiClient.joinProject({
+        inviteCode: trimmedCode,
+        userId: user.id,
+      })
 
-      if (!result || result.status === 'not_found' || !result.project_id) {
+      if (result.status === 'not_found' || !result.project_id) {
         setJoinError('Código de invitación no válido.')
         return
       }
@@ -161,7 +133,7 @@ export function CreateOrJoinProject() {
       <div className="rounded-card border border-border bg-surface-card p-5 shadow-card">
         <h2 className="font-display text-base font-semibold text-text-main">Unirse a un proyecto</h2>
         <p className="mt-1 text-xs text-text-muted">
-          Ingresa el código de invitación que te compartió tu equipo.
+          Ingresa el código de invitación que te compartió tu equipo (ej. SOEA-24NV).
         </p>
         <form onSubmit={handleJoinSubmit} noValidate className="mt-4 space-y-3">
           <div className="field">
@@ -172,7 +144,7 @@ export function CreateOrJoinProject() {
               type="text"
               value={inviteCode}
               onChange={(event) => setInviteCode(event.target.value)}
-              placeholder="Ej. 550e8400-e29b-41d4-a716-446655440000"
+              placeholder="Ej. SOEA-24NV"
               disabled={isJoining}
             />
           </div>

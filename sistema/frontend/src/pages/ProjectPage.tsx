@@ -14,22 +14,11 @@ import {
   type DomainTask,
   type TaskStatus,
 } from '../domain/tasks'
-import { DEMO_MEMBERS, DEMO_PROJECTS, DEMO_TASKS, isDemoMode } from '../lib/demoData'
-import { supabase } from '../lib/supabaseClient'
-
-interface ProjectDetails {
-  id: string
-  name: string
-  invite_code: string
-}
-
-interface ProjectMember {
-  user_id: string
-  email: string | null
-  full_name: string | null
-  avatar_url: string | null
-  joined_at: string
-}
+import {
+  apiClient,
+  type ProjectMember,
+  type ProjectSummary,
+} from '../lib/apiClient'
 
 type WorkspaceView = 'Tablero' | 'Cronograma' | 'Alertas'
 type ActiveDrawer = 'none' | 'task' | 'invite' | 'close'
@@ -46,7 +35,7 @@ function memberInitials(name: string): string {
 
 export function ProjectPage() {
   const { projectId } = useParams<{ projectId: string }>()
-  const [project, setProject] = useState<ProjectDetails | null>(null)
+  const [project, setProject] = useState<ProjectSummary | null>(null)
   const [members, setMembers] = useState<ProjectMember[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -64,51 +53,21 @@ export function ProjectPage() {
       return
     }
 
-    if (isDemoMode) {
-      const found =
-        DEMO_PROJECTS.find((p) => p.id === projectId) ?? {
-          id: projectId,
-          name: 'Proyecto demo',
-          invite_code: 'SOEA-DEMO',
-        }
-      setProject(found)
-      setMembers(DEMO_MEMBERS)
-      setTasks(DEMO_TASKS[projectId] ?? [])
-      setIsLoading(false)
-      return
-    }
-
     setIsLoading(true)
     setErrorMessage(null)
 
     try {
-      const [projectResult, membersResult] = await Promise.all([
-        supabase
-          .from('projects')
-          .select('id, name, invite_code')
-          .eq('id', projectId)
-          .maybeSingle(),
-        supabase.rpc('get_project_members', { p_project_id: projectId }),
-      ])
-
-      if (projectResult.error) {
-        setErrorMessage('No se pudo cargar el proyecto. Intenta de nuevo.')
-        return
-      }
-
-      if (!projectResult.data) {
+      const bundle = await apiClient.getProject(projectId)
+      if (!bundle) {
         setProject(null)
         setMembers([])
+        setTasks([])
         return
       }
-
-      if (membersResult.error) {
-        setErrorMessage('No se pudo cargar el proyecto. Intenta de nuevo.')
-        return
-      }
-
-      setProject(projectResult.data)
-      setMembers((membersResult.data as ProjectMember[] | null) ?? [])
+      setProject(bundle.project)
+      setIsClosed(bundle.project.status === 'Completado')
+      setMembers(bundle.members)
+      setTasks(normalizeTasks(bundle.tasks))
     } catch {
       setErrorMessage('No se pudo cargar el proyecto. Intenta de nuevo.')
     } finally {
@@ -173,40 +132,49 @@ export function ProjectPage() {
     setDrawer('task')
   }
 
-  const handleSaveTask = (draft: Omit<DomainTask, 'id'> & { id?: string }) => {
-    setTasks((current) => {
-      const id = draft.id ?? `task-${Date.now()}`
-      const nextTask: DomainTask = { ...draft, id }
-      const updated = draft.id
-        ? current.map((item) => (item.id === id ? nextTask : item))
-        : [...current, nextTask]
-      return normalizeTasks(updated)
-    })
-    setDrawer('none')
-    setEditingTask(null)
+  const handleSaveTask = async (draft: Omit<DomainTask, 'id'> & { id?: string }) => {
+    if (!projectId) return
+    try {
+      const response = draft.id
+        ? await apiClient.updateTask(draft.id, draft)
+        : await apiClient.createTask(projectId, draft)
+      setTasks(normalizeTasks(response.tasks))
+      setDrawer('none')
+      setEditingTask(null)
+    } catch {
+      setErrorMessage('No se pudo guardar la tarea en el servidor local.')
+    }
   }
 
-  const handleDeleteTask = (taskId: string) => {
-    setTasks((current) =>
-      normalizeTasks(
-        current
-          .filter((item) => item.id !== taskId)
-          .map((item) => ({
-            ...item,
-            predecessors: item.predecessors.filter((pred) => pred !== taskId),
-          })),
-      ),
-    )
-    setDrawer('none')
-    setEditingTask(null)
+  const handleDeleteTask = async (taskId: string) => {
+    try {
+      const response = await apiClient.deleteTask(taskId)
+      setTasks(normalizeTasks(response.tasks))
+      setDrawer('none')
+      setEditingTask(null)
+    } catch {
+      setErrorMessage('No se pudo eliminar la tarea.')
+    }
   }
 
-  const handleQuickStatusChange = (task: DomainTask, nextStatus: TaskStatus) => {
-    setTasks((current) =>
-      normalizeTasks(
-        current.map((item) => (item.id === task.id ? { ...item, status: nextStatus } : item)),
-      ),
-    )
+  const handleQuickStatusChange = async (task: DomainTask, nextStatus: TaskStatus) => {
+    try {
+      const response = await apiClient.updateTask(task.id, { status: nextStatus })
+      setTasks(normalizeTasks(response.tasks))
+    } catch {
+      setErrorMessage('No se pudo actualizar el estado de la tarea.')
+    }
+  }
+
+  const handleConfirmClose = async () => {
+    if (!projectId) return
+    try {
+      await apiClient.closeProject(projectId)
+      setIsClosed(true)
+      setDrawer('none')
+    } catch {
+      setErrorMessage('No se pudo cerrar el proyecto.')
+    }
   }
 
   if (isLoading) {
@@ -397,7 +365,7 @@ export function ProjectPage() {
           isClosed={isClosed}
           onOpenTask={handleOpenEditTask}
           onCreateTask={handleOpenCreateTask}
-          onQuickStatusChange={handleQuickStatusChange}
+          onQuickStatusChange={(task, next) => void handleQuickStatusChange(task, next)}
         />
       )}
 
@@ -427,8 +395,8 @@ export function ProjectPage() {
             setDrawer('none')
             setEditingTask(null)
           }}
-          onSave={handleSaveTask}
-          onDelete={handleDeleteTask}
+          onSave={(draft) => void handleSaveTask(draft)}
+          onDelete={(taskId) => void handleDeleteTask(taskId)}
         />
       )}
 
@@ -448,10 +416,7 @@ export function ProjectPage() {
           memberNames={memberOptions}
           isClosed={isClosed}
           onClose={() => setDrawer('none')}
-          onConfirmClose={() => {
-            setIsClosed(true)
-            setDrawer('none')
-          }}
+          onConfirmClose={() => void handleConfirmClose()}
         />
       )}
     </main>

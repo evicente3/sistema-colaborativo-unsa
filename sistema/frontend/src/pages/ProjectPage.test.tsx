@@ -5,26 +5,17 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
-const { mockProjectMaybeSingle, mockRpc } = vi.hoisted(() => ({
-  mockProjectMaybeSingle: vi.fn(),
-  mockRpc: vi.fn(),
+const { mockGetProject } = vi.hoisted(() => ({
+  mockGetProject: vi.fn(),
 }))
 
-vi.mock('../lib/supabaseClient', () => ({
-  supabase: {
-    from: vi.fn((table: string) => {
-      if (table === 'projects') {
-        return {
-          select: vi.fn(() => ({
-            eq: vi.fn(() => ({
-              maybeSingle: mockProjectMaybeSingle,
-            })),
-          })),
-        }
-      }
-      return {}
-    }),
-    rpc: mockRpc,
+vi.mock('../lib/apiClient', () => ({
+  apiClient: {
+    getProject: mockGetProject,
+    createTask: vi.fn(),
+    updateTask: vi.fn(),
+    deleteTask: vi.fn(),
+    closeProject: vi.fn(),
   },
 }))
 
@@ -38,8 +29,7 @@ describe('ProjectPage', () => {
     container = document.createElement('div')
     document.body.appendChild(container)
     root = createRoot(container)
-    mockProjectMaybeSingle.mockReset()
-    mockRpc.mockReset()
+    mockGetProject.mockReset()
   })
 
   afterEach(async () => {
@@ -49,22 +39,21 @@ describe('ProjectPage', () => {
     container.remove()
   })
 
-  it('renders project name, invite code, and member list (R7)', async () => {
-    mockProjectMaybeSingle.mockResolvedValueOnce({
-      data: {
+  it('renders project name, invite code, members, and tasks', async () => {
+    mockGetProject.mockResolvedValueOnce({
+      project: {
         id: 'proj-1',
         name: 'Tesis UNSA',
-        invite_code: '550e8400-e29b-41d4-a716-446655440000',
+        invite_code: 'SOEA-24NV',
+        status: 'En curso',
+        created_at: '2026-11-26T00:00:00Z',
       },
-      error: null,
-    })
-    mockRpc.mockResolvedValueOnce({
-      data: [
+      members: [
         {
           user_id: 'user-1',
           email: 'ana@unsa.edu.pe',
           full_name: 'Ana Quispe',
-          avatar_url: 'https://example.com/ana.png',
+          avatar_url: null,
           joined_at: '2026-11-26T00:00:00Z',
         },
         {
@@ -75,7 +64,19 @@ describe('ProjectPage', () => {
           joined_at: '2026-11-26T01:00:00Z',
         },
       ],
-      error: null,
+      tasks: [
+        {
+          id: 't-1',
+          title: 'Revisar esquema',
+          owner: 'Ana Quispe',
+          initials: 'AQ',
+          startDate: '2026-11-25',
+          dueDate: '2026-11-28',
+          status: 'Por hacer',
+          predecessors: [],
+          note: '',
+        },
+      ],
     })
 
     await act(async () => {
@@ -89,24 +90,14 @@ describe('ProjectPage', () => {
     })
 
     expect(container.querySelector('h1')?.textContent).toBe('Tesis UNSA')
-    expect(container.textContent).toContain('550e8400-e29b-41d4-a716-446655440000')
+    expect(container.textContent).toContain('SOEA-24NV')
     expect(container.textContent).toContain('Ana Quispe')
-    expect(container.textContent).toContain('ana@unsa.edu.pe')
     expect(container.textContent).toContain('luis@unsa.edu.pe')
-
-    const avatar = container.querySelector('img') as HTMLImageElement | null
-    expect(avatar?.src).toBe('https://example.com/ana.png')
-    expect(mockRpc).toHaveBeenCalledWith('get_project_members', {
-      p_project_id: 'proj-1',
-    })
+    expect(container.textContent).toContain('Revisar esquema')
   })
 
-  it('shows an error message when loading project fails (E5)', async () => {
-    mockProjectMaybeSingle.mockResolvedValueOnce({
-      data: null,
-      error: { message: 'Network error' },
-    })
-    mockRpc.mockResolvedValueOnce({ data: [], error: null })
+  it('shows an error message when loading project fails', async () => {
+    mockGetProject.mockRejectedValueOnce(new Error('Network error'))
 
     await act(async () => {
       root.render(
@@ -123,12 +114,8 @@ describe('ProjectPage', () => {
     )
   })
 
-  it('shows a not-found message when project does not exist or user lacks access', async () => {
-    mockProjectMaybeSingle.mockResolvedValueOnce({
-      data: null,
-      error: null,
-    })
-    mockRpc.mockResolvedValueOnce({ data: [], error: null })
+  it('shows a not-found message when project does not exist', async () => {
+    mockGetProject.mockResolvedValueOnce(null)
 
     await act(async () => {
       root.render(

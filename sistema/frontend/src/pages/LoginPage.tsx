@@ -1,38 +1,43 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Check, LockKeyhole, Users } from 'lucide-react'
-import { isDemoMode, setDemoSignedIn } from '../lib/demoData'
-import { supabase } from '../lib/supabaseClient'
+import { apiClient, setStoredUser, type LocalUser } from '../lib/apiClient'
 
-const CANCELLED_ERROR_CODES = ['popup_closed_by_user', 'access_denied', 'cancelled']
-
-function isCancelledAuthError(message: string): boolean {
-  const normalized = message.toLowerCase()
-  return CANCELLED_ERROR_CODES.some((code) => normalized.includes(code))
+const FALLBACK_USER: LocalUser = {
+  id: 'u-ana',
+  full_name: 'Ana Torres',
+  email: 'ana@unsa.edu.pe',
+  initials: 'AT',
 }
 
 export function LoginPage() {
+  const [users, setUsers] = useState<LocalUser[]>([FALLBACK_USER])
+  const [selectedUserId, setSelectedUserId] = useState<string>(FALLBACK_USER.id)
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  async function handleGoogleSignIn() {
-    if (isDemoMode) {
-      setDemoSignedIn(true)
-      return
+  useEffect(() => {
+    let active = true
+    apiClient
+      .listUsers()
+      .then((list) => {
+        if (!active || list.length === 0) return
+        setUsers(list)
+        setSelectedUserId(list[0].id)
+      })
+      .catch(() => {
+        // Keep fallback user when server isn't reachable during unit tests or initial load
+      })
+    return () => {
+      active = false
     }
+  }, [])
+
+  function handleLocalSignIn() {
     setIsLoading(true)
     setErrorMessage(null)
-
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: window.location.origin,
-        },
-      })
-
-      if (error && !isCancelledAuthError(error.message)) {
-        setErrorMessage('No se pudo iniciar sesión. Intenta de nuevo.')
-      }
+      const chosen = users.find((u) => u.id === selectedUserId) ?? users[0] ?? FALLBACK_USER
+      setStoredUser(chosen)
     } catch {
       setErrorMessage('No se pudo iniciar sesión. Intenta de nuevo.')
     } finally {
@@ -92,12 +97,27 @@ export function LoginPage() {
           <span className="eyebrow login-card-eyebrow">BIENVENIDA A SOEA</span>
           <h2 id="login-title">Inicia sesión</h2>
           <p className="login-card-copy">
-            Accede a tus proyectos y organiza el trabajo con tu equipo.
+            Elige una cuenta de usuario local para acceder a tus proyectos y probar el flujo.
           </p>
+
+          <div className="field mb-3 text-left">
+            <label htmlFor="local-user-select">Cuenta de demostración</label>
+            <select
+              id="local-user-select"
+              value={selectedUserId}
+              onChange={(event) => setSelectedUserId(event.target.value)}
+            >
+              {users.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {user.full_name} ({user.email})
+                </option>
+              ))}
+            </select>
+          </div>
 
           <button
             type="button"
-            onClick={handleGoogleSignIn}
+            onClick={handleLocalSignIn}
             disabled={isLoading}
             className="google-button disabled:opacity-60"
           >
@@ -117,7 +137,8 @@ export function LoginPage() {
           )}
 
           <p className="login-demo">
-            <LockKeyhole size={12} /> Acceso seguro con tu cuenta de Google.
+            <LockKeyhole size={12} /> Modo local: conectado al servidor Node y archivos JSON en{' '}
+            <code>sistema/data/</code>.
           </p>
           <div className="login-privacy">
             <Users size={13} /> Tus proyectos solo son visibles para sus integrantes.

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "u-ana",
+    "full_name": "Ana Torres",
+    "email": "ana@unsa.edu.pe",
+    "initials": "AT"
+  },
+  {
+    "id": "u-diego",
+    "full_name": "Diego Ruiz",
+    "email": "diego@unsa.edu.pe",
+    "initials": "DR"
+  },
+  {
+    "id": "u-lucia",
+    "full_name": "Lucía Vega",
+    "email": "lucia@unsa.edu.pe",
+    "initials": "LV"
+  },
+  {
+    "id": "u-mateo",
+    "full_name": "Mateo León",
+    "email": "mateo@unsa.edu.pe",
+    "initials": "ML"
+  }
+]
