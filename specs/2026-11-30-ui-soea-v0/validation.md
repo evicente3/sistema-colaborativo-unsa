@@ -6,7 +6,7 @@
 - `npm run lint` in `sistema/frontend/` passes with zero warnings/errors.
 
 ## Functional Verification
-- **Login:** Only Google sign-in is shown; clicking signs in via Supabase OAuth.
+- **Login:** The local demo account selector is shown; selecting an account opens the local workspace.
 - **Dashboard:** Users can search/filter projects, open `+ Nuevo proyecto` and `Unirme con código` modals, and see the notifications popover.
 - **Project Workspace:**
   - `Tablero` displays 4 columns (`Por hacer`, `En curso`, `Bloqueadas`, `Hechas`).

@@ -28,7 +28,7 @@ El directorio está organizado en la documentación completa de lo realizado y l
 ```text
 sistema-colaborativo-unsa/
 │
-├── AGENTS.md                                    # Reglas de trabajo y flujo SDD para agentes
+├── AGENTS.md                                    # Guía del repositorio para agentes
 ├── README.md                                    # Ficha formal del proyecto e integrantes
 │
 ├── specs/                                       # Constitución y especificaciones (SDD)
@@ -51,8 +51,10 @@ sistema-colaborativo-unsa/
 │       ├── informe_avance.tex                   # Versión LaTeX con portada formal UNSA
 │       └── informe_avance.md                    # Versión Markdown para vista rápida
 │
-├── sistema/                                     # Carpeta donde se desarrollará el software
-│   └── frontend/                                # Aplicación web (React + TypeScript + Tailwind + Supabase)
+├── sistema/
+│   ├── server/                                  # Servidor local Node.js
+│   ├── data/                                    # Datos de demostración en archivos JSON
+│   └── frontend/                                # Aplicación web (React + TypeScript + Tailwind)
 │
 └── presentacion/                                # Material de exposición para la feria
     └── presentacion_feria_2026.pptx             # Diapositivas oficiales
@@ -63,8 +65,26 @@ sistema-colaborativo-unsa/
 ## 🛠️ Stack Tecnológico
 
 - **Frontend:** React con TypeScript y Tailwind CSS (diseño adaptable a escritorio y celular).
-- **Backend y Base de Datos:** Supabase (PostgreSQL, autenticación con Google y Row-Level Security).
+- **Backend y persistencia:** servidor local Node.js con archivos JSON legibles en `sistema/data/`.
+- **Acceso de demostración:** selección de una cuenta local; no es autenticación real y el servidor está pensado solo para pruebas locales.
 - **Lógica de Dominio:** Módulo independiente de la interfaz y de la base de datos (precedencia, bloqueo automático, ruta crítica y alertas), con pruebas unitarias.
+
+## Ejecutar localmente
+
+En dos terminales, desde la raíz del repositorio:
+
+```bash
+cd sistema/server
+npm start
+```
+
+```bash
+cd sistema/frontend
+npm install
+npm run dev
+```
+
+Abre la URL que indique Vite (normalmente `http://localhost:5173`). El frontend reenvía `/api` al servidor local en el puerto `3001`.
 
 ---
 

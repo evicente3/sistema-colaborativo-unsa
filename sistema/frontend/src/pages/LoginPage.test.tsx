@@ -40,13 +40,13 @@ describe('LoginPage', () => {
     container.remove()
   })
 
-  it('renders the Spanish sign-in button and local user selector', async () => {
+  it('renders the local sign-in button and user selector', async () => {
     await act(async () => {
       root.render(<LoginPage />)
     })
 
     const button = container.querySelector('button')
-    expect(button?.textContent).toContain('Iniciar sesión con Google')
+    expect(button?.textContent).toContain('Ingresar con cuenta local')
     expect(container.querySelector('#local-user-select')).not.toBeNull()
   })
 

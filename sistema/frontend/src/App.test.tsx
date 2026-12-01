@@ -51,7 +51,7 @@ describe('AppRoutes auth guard', () => {
       )
     })
 
-    expect(container.textContent).toContain('Iniciar sesión con Google')
+    expect(container.textContent).toContain('Ingresar con cuenta local')
   })
 
   it('renders dashboard for an authenticated user', async () => {
