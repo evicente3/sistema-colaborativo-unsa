@@ -39,7 +39,7 @@ Prioridades propuestas (ajustables): **Esencial** = sin esto no hay prototipo; *
 
 | Función | Prioridad |
 |---|---|
-| Acceso con cuenta de Google | Esencial |
+| Acceso con cuenta local de demostración (prototipo) | Esencial |
 | Crear proyecto y unirse por código o enlace de invitación | Esencial |
 | Tareas con responsable, plazo y estado | Esencial |
 | Precedencia entre tareas, detección de ciclos y bloqueo automático | Esencial |
@@ -76,7 +76,8 @@ Mensajería o comentarios libres, archivos adjuntos, notificaciones externas o p
 ## 9.1 Stack y arquitectura (decidido)
 
 - **Interfaz:** React con TypeScript, web adaptable a celular y escritorio.
-- **Backend y datos:** Supabase (PostgreSQL, autenticación con Google, reglas de acceso por fila).
+- **Backend y datos del prototipo:** servidor Node.js local y archivos JSON legibles en `sistema/data/`.
+- **Acceso del prototipo:** selección local de usuario; no proporciona autenticación ni autorización para despliegues compartidos.
 - **Lógica de dominio:** módulo **independiente de la interfaz y de la base de datos** que calcula bloqueos, ruta crítica y alertas; con pruebas unitarias.
 - **Herramientas:** Git/GitHub, Draw.io para modelado, agentes de IA bajo SDD.
 
@@ -97,7 +98,7 @@ Mensajería o comentarios libres, archivos adjuntos, notificaciones externas o p
 ## 11. Preguntas abiertas (resolver en las specs)
 
 - **Roles y permisos:** ¿quién puede crear tareas, reasignarlas o cambiar plazos: todos los integrantes o solo quien creó el proyecto?
-- **Dónde corre la lógica de dominio:** cliente, Edge Functions de Supabase o base de datos.
+- **Dónde corre la lógica de dominio:** cliente o servidor local.
 - **Alcance real de las alertas:** cuántas entran en el MVP dado el plazo de una semana de implementación.
 - **Reglas de reasignación y de cambio de plazo:** ¿requieren nota obligatoria?
 - **Resumen de aportes:** qué métricas incluye exactamente (por ahora, tareas completadas por integrante).

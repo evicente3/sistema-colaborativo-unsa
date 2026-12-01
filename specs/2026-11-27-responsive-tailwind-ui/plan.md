@@ -18,7 +18,7 @@ We will install and configure Tailwind CSS in `sistema/frontend` following moder
   - Trade-off: Repetitive layout code and higher risk of inconsistent styling across routes.
 
 ## Persistence (if applicable)
-No database schema or migration changes. All data continues to be stored and queried via existing Supabase tables (`projects`, `project_members`).
+No database schema or migration changes. Data is stored and queried through the local JSON-backed Node API.
 
 ## Affected files
 - Create:

@@ -9,7 +9,7 @@
    - Add unit tests in `sistema/frontend/src/domain/tasks.test.ts`.
 3. **App Shell, Login & Dashboard:**
    - Update `sistema/frontend/src/components/AppLayout.tsx` (SOEA topbar, notifications popover, user menu with sign-out).
-   - Update `sistema/frontend/src/pages/LoginPage.tsx` (SOEA two-column layout, Google OAuth button).
+   - Update `sistema/frontend/src/pages/LoginPage.tsx` (SOEA two-column layout, local demo account selector).
    - Update `sistema/frontend/src/pages/DashboardPage.tsx` and `src/components/CreateOrJoinProject.tsx` (project cards, search/filter, create/join modals).
 4. **Project Workspace:**
    - Build modular workspace components under `sistema/frontend/src/components/workspace/` (Kanban board, read-only Cronograma, Alertas view, Task drawer, Invite drawer, Close project drawer) integrated into `sistema/frontend/src/pages/ProjectPage.tsx`.

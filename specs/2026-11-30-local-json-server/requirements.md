@@ -14,12 +14,12 @@ As a group member presenting SOEA locally, I want a lightweight Node.js backend 
   - `tareas.json`
   - `dependencias.json`
 - Configure Vite dev proxy (`/api` -> `http://localhost:3001`) in `sistema/frontend/vite.config.ts`.
-- Create `sistema/frontend/src/lib/apiClient.ts` and connect `App.tsx`, `LoginPage.tsx`, `DashboardPage.tsx`, `CreateOrJoinProject.tsx`, and `ProjectPage.tsx` to the local Node server instead of Supabase.
+- Create `sistema/frontend/src/lib/apiClient.ts` and connect `App.tsx`, `LoginPage.tsx`, `DashboardPage.tsx`, `CreateOrJoinProject.tsx`, and `ProjectPage.tsx` to the local Node server.
 - Update `specs/tech-stack.md` to reflect local Node + JSON persistence for the prototype demo, and update frontend tests to mock `apiClient` cleanly.
 
 **Out:**
 - External SQL databases, Docker, or npm server frameworks (Express/Fastify).
-- Cloud OAuth or remote deployment.
+- Remote deployment or real authentication.
 
 ## Behavior
 - **R1. Normalized JSON tables:** Every write formats the target `.json` file with 2-space indentation (`JSON.stringify(..., null, 2)`) so records are readable live in VS Code.

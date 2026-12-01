@@ -121,10 +121,8 @@ export function LoginPage() {
             disabled={isLoading}
             className="google-button disabled:opacity-60"
           >
-            <span className="google-g" aria-hidden="true">
-              G
-            </span>
-            <span>{isLoading ? 'Conectando...' : 'Iniciar sesión con Google'}</span>
+            <Users size={15} aria-hidden="true" />
+            <span>{isLoading ? 'Conectando...' : 'Ingresar con cuenta local'}</span>
           </button>
 
           {errorMessage && (
