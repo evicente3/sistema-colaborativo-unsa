@@ -68,7 +68,7 @@
 \maketitle
 
 \begin{abstract}
-El desarrollo de trabajos grupales en entornos académicos y formativos enfrenta serias dificultades operativas cuando se emplean canales de mensajería instantánea como WhatsApp, evidenciándose saturación de mensajes en un 100\% de los casos, confusión de roles en un 76\% y retrasos en entregas en más del 64\%. Este artículo propone un sistema web fullstack para la gestión, seguimiento y mitigación de retrasos en proyectos colaborativos. La solución se fundamenta en el paradigma orientado a objetos y en estructuras de datos, articulando un entorno dual que integra Tableros Kanban para la gestión del flujo operativo y Diagramas de Gantt para la planificación temporal y detección temprana de cuellos de botella y alertas de retraso. La metodología sigue un ciclo de prototipado incremental en dos etapas: análisis y modelado funcional, seguido de la implementación modular y evaluación del prototipo. El sistema integra una arquitectura web desacoplada con backend modular en FastAPI y frontend reactivo y ligero. Los resultados preliminares y el diseño estructurado evidencian una reducción significativa en la incertidumbre de roles, alta claridad en la priorización de tareas y una gestión oportuna de los plazos de entrega en beneficio de equipos multidisciplinarios y la comunidad educativa.
+El desarrollo de trabajos grupales en entornos académicos y formativos enfrenta serias dificultades operativas cuando se emplean canales de mensajería instantánea como WhatsApp, evidenciándose saturación de mensajes en un 100\% de los casos, confusión de roles en un 76\% y retrasos en entregas en más del 64\%. Este artículo propone un sistema web para la gestión, seguimiento y mitigación de retrasos en proyectos colaborativos. La solución articula un entorno dual que integra Tableros Kanban para la gestión del flujo operativo y una vista temporal tipo Gantt para la planificación, el cálculo de ruta crítica y la detección temprana de cuellos de botella y alertas de retraso. La metodología sigue un ciclo de prototipado incremental en dos etapas: análisis y modelado funcional, seguido de la implementación modular y evaluación del prototipo. El sistema integra una arquitectura web desacoplada con frontend en React y TypeScript, un módulo aislado de lógica de dominio y un servidor HTTP local en Node.js con persistencia en archivos JSON normalizados. El prototipo funcional y las pruebas unitarias de dominio y de interfaz evidencian la viabilidad de la propuesta para aportar claridad en responsabilidades, control de dependencias y visibilidad oportuna de los plazos de entrega.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -84,21 +84,21 @@ En este contexto, la coordinación operativa de los equipos recae predominanteme
 Esta problemática trasciende el aula y se manifiesta en semilleros de investigación, proyectos multidisciplinarios, iniciativas de innovación y equipos de trabajo colaborativo que cursan múltiples entregas simultáneas. La falta de trazabilidad ocasiona entregas precipitadas de último minuto, desbalance en la carga laboral del equipo, fricciones interpersonales y estrés. En este escenario, el problema radica en la ausencia de una herramienta formal, intuitiva y accesible que gestione el flujo secuencial de actividades, visualice los plazos y estados de avance, y alerte oportunamente sobre retrasos y cuellos de botella en los proyectos colaborativos.
 
 \subsection{Justificación}
-La coordinación del trabajo colaborativo se debilita cuando carece de una estructura formal y de visibilidad sobre las prioridades y los compromisos de cada integrante, lo que genera ambigüedad de roles, conflictos de prioridad y retrasos no mitigados \cite{hussein2021addressing}. Cuando además la coordinación se apoya en canales de mensajería informal, la información crítica se dispersa y se pierde, y las instrucciones ambiguas producen malentendidos \cite{vilches2019limitaciones}. Aunque la evidencia disponible proviene del ámbito universitario, la misma dinámica es previsible en cualquier grupo pequeño que comparte un objetivo y coordina sus actividades por canales no estructurados, como equipos de voluntariado, de organización de eventos, de emprendimiento o de trabajo profesional. Esta extensión se plantea como hipótesis de diseño y solo se contrasta parcialmente en el piloto de este trabajo.
+La coordinación del trabajo colaborativo se debilita cuando carece de una estructura formal y de visibilidad sobre las prioridades y los compromisos de cada integrante, lo que genera ambigüedad de roles, conflictos de prioridad y retrasos no mitigados \cite{hussein2021addressing, akram2024gams}. Cuando además la coordinación se apoya en canales de mensajería informal o en plataformas percibidas como complejas para proyectos cortos, la información crítica se dispersa y se pierde, y las instrucciones ambiguas producen malentendidos \cite{vilches2019limitaciones, sobaih2021responses}. Aunque la evidencia disponible proviene del ámbito universitario, la misma dinámica es previsible en cualquier grupo pequeño que comparte un objetivo y coordina sus actividades por canales no estructurados, como equipos de voluntariado, de organización de eventos, de emprendimiento o de trabajo profesional. Esta extensión se plantea como hipótesis de diseño y solo se contrasta parcialmente en el piloto de este trabajo.
 
-El proyecto es necesario porque ofrece un espacio centralizado y simple donde cada tarea tiene responsable, plazo y dependencias, y donde el sistema advierte oportunamente cuando un retraso puede afectar al resto del trabajo. Con ello sustituye la informalidad comunicativa por trazabilidad, claridad de responsabilidades y control del avance.
+El proyecto es necesario porque ofrece un espacio centralizado y simple donde cada tarea tiene responsable, plazo y dependencias, y donde el sistema advierte oportunamente cuando un retraso puede afectar al resto del trabajo \cite{siddiqui2018gdss, nurzi2022task}. Con ello sustituye la informalidad comunicativa por trazabilidad, claridad de responsabilidades y control del avance.
 
-\textbf{Responsabilidad social.} La herramienta promueve la transparencia y la equidad en el reparto de la carga de trabajo, reduce el desgaste relacional y el estrés que provoca la descoordinación, y fortalece competencias de responsabilidad compartida. Su uso no depende de conocimientos técnicos ni de costos, por lo que puede beneficiar a grupos con recursos limitados.
+\textbf{Responsabilidad social.} La herramienta promueve la transparencia y la equidad en el reparto de la carga de trabajo, reduce el desgaste relacional y el estrés que provoca la descoordinación \cite{hussein2021addressing, vilches2019limitaciones}, y fortalece competencias de responsabilidad compartida. Su uso no depende de conocimientos técnicos ni de costos, por lo que puede beneficiar a grupos con recursos limitados.
 
-\textbf{Innovación.} La propuesta integra el tablero Kanban con la precedencia entre tareas: una tarea cuyas predecesoras no han terminado se marca como bloqueada, y las alertas de retraso se calculan según su impacto sobre las tareas que dependen de ella. Todo ello en una aplicación web de arranque guiado, adaptable a distintos tamaños de pantalla, incluido el celular.
+\textbf{Innovación.} La propuesta integra el tablero Kanban \cite{ahmad2018kanban} con la precedencia entre tareas y la lógica de ruta crítica \cite{kelley1959cpm, wilson2003gantt}: una tarea cuyas predecesoras no han terminado se marca como bloqueada, y las alertas de retraso se calculan según su impacto sobre las tareas que dependen de ella. Todo ello en una aplicación web de arranque guiado, diseñada y adaptable para pantallas de escritorio.
 
 \subsection{Objetivos}
-\textbf{Objetivo general.} Desarrollar y evaluar, hasta el 7 de diciembre de 2026, un prototipo de aplicación web de uso general, adaptable a pantallas de celular y de escritorio, para la gestión y el seguimiento del trabajo colaborativo, que combine un tablero Kanban con dependencias entre tareas y alertas de retraso, a fin de mitigar retrasos y confusión de responsabilidades en grupos de personas.
+\textbf{Objetivo general.} Desarrollar y evaluar un prototipo de aplicación web de uso general, adaptable a pantallas de escritorio, para la gestión y el seguimiento del trabajo colaborativo, que combine un tablero Kanban con dependencias entre tareas y alertas de retraso, a fin de mitigar retrasos y confusión de responsabilidades en grupos de personas.
 
 \textbf{Objetivos específicos.}
 \begin{itemize}
     \item \textbf{OE1.} Analizar los requisitos funcionales del trabajo colaborativo y elaborar su modelo funcional (casos de uso, flujo de actividades, modelo de datos y reglas de bloqueo y alertas) durante la Etapa~I.
-    \item \textbf{OE2.} Diseñar la arquitectura del sistema (React y Supabase) y el módulo de lógica de dominio que calcula el estado de las tareas y las alertas durante la Etapa~I.
+    \item \textbf{OE2.} Diseñar la arquitectura del sistema (React con TypeScript y servidor local en Node.js con persistencia JSON) y el módulo de lógica de dominio que calcula el estado de las tareas y las alertas durante la Etapa~I.
     \item \textbf{OE3.} Implementar, durante la Etapa~II, un prototipo funcional con el alcance delimitado en la Sección~\ref{sec:alcance}.
     \item \textbf{OE4.} Evaluar, al cierre de la Etapa~II, el funcionamiento y la usabilidad del prototipo mediante casos de prueba y la escala System Usability Scale (SUS) con al menos 10 usuarios, y contrastar el puntaje obtenido con el valor de referencia de 68 puntos.
 \end{itemize}
@@ -107,9 +107,9 @@ El proyecto es necesario porque ofrece un espacio centralizado y simple donde ca
 \label{sec:alcance}
 \textbf{Delimitación.} El prototipo incluye:
 \begin{itemize}
-    \item acceso con cuenta de Google, creación de proyectos y unión mediante código o enlace de invitación;
+    \item acceso mediante selector de cuenta local de demostración, creación de proyectos y unión mediante código de invitación;
     \item tareas con responsable, plazo, estado y precedencia entre tareas;
-    \item tablero Kanban usable en pantalla de celular, con bloqueo automático de tareas según sus predecesoras;
+    \item tablero Kanban adaptable a pantallas de escritorio, con bloqueo automático de tareas según sus predecesoras;
     \item alertas de retraso calculadas al ingresar y mostradas dentro de la aplicación;
     \item notas de estado al solicitar apoyo o modificar un plazo;
     \item un cronograma resumido de solo lectura para las tareas con precedencia, en caso de que el tiempo lo permita.
@@ -138,7 +138,7 @@ II & Análisis de resultados, redacción final y entrega & 5--7 de diciembre \\
 \end{tabular}
 \end{table}
 
-\textbf{Recursos.} El equipo está conformado por cinco integrantes y un docente asesor, con la siguiente distribución de responsabilidades: desarrollo del prototipo (interfaz, integración con Supabase y lógica de dominio), modelado funcional y de datos, diseño de la interfaz, pruebas y evaluación de usabilidad, y documentación y redacción del artículo. Se emplean Git y GitHub para el control de versiones, React con TypeScript para la interfaz, Supabase como backend y base de datos, Draw.io para el modelado, y agentes de inteligencia artificial bajo un proceso de desarrollo guiado por especificaciones.
+\textbf{Recursos.} El equipo está conformado por cinco integrantes y un docente asesor, con la siguiente distribución de responsabilidades: desarrollo del prototipo (interfaz, integración con el servidor local y lógica de dominio), modelado funcional y de datos, diseño de la interfaz, pruebas y evaluación de usabilidad, y documentación y redacción del artículo. Se emplean Git y GitHub para el control de versiones, React con TypeScript y Tailwind CSS para la interfaz, Node.js con persistencia en archivos JSON como backend local, Draw.io para el modelado, y agentes de inteligencia artificial bajo un proceso de desarrollo guiado por especificaciones.
 
 \textbf{Limitaciones.} La validación se realiza con una muestra piloto pequeña y en un periodo corto, por lo que los resultados son exploratorios y no permiten afirmar un efecto estadístico sobre la reducción de retrasos. La aplicabilidad a dominios distintos del educativo se plantea como hipótesis de diseño y no se evalúa de forma separada. El prototipo prioriza el funcionamiento esencial y deja para trabajos futuros las funciones excluidas en la delimitación.
 
@@ -148,7 +148,7 @@ El artículo se organiza de la siguiente manera: la Sección II expone el estado
 \subsection{Marco conceptual}
 El trabajo colaborativo mediado por tecnologías educativas requiere estructuración de roles y sincronización de entregables para evitar fallas organizativas \cite{hussein2021addressing, sobaih2021responses}. Para mitigar el desorden derivado de canales informales \cite{vilches2019limitaciones}, la literatura ha explorado Sistemas de Información Gerencial (MIS) adaptados a la docencia que centralizan cronogramas y roles \cite{akram2024gams}. Asimismo, se han desarrollado herramientas de administración de actividades enfocadas en la priorización de plazos para estudiantes individuales \cite{nurzi2022task}, así como Sistemas de Soporte a Decisiones Grupales (GDSS) orientados a automatizar la planificación académica y reducir el error humano frente a registros manuales \cite{siddiqui2018gdss}.
 
-Para medir la aceptación y efectividad de estos sistemas de software, la literatura de interacción humano-computador adopta el System Usability Scale (SUS) como instrumento estandarizado y robusto de evaluación de usabilidad \cite{brooke1996sus}. Por otra parte, desde la perspectiva algorítmica y de estructuras de datos, la gestión ágil fundamenta el uso de Tableros Kanban para limitar el trabajo en progreso ($WIP$) y optimizar el flujo de tareas, combinados con Diagramas de Gantt para la representación temporal de plazos y fechas límite. Sobre estas estructuras, el monitoreo dinámico permite detectar cuellos de botella en columnas críticas y emitir alertas preventivas cuando una actividad supera su fecha estimada de entrega.
+Para medir la aceptación y efectividad de estos sistemas de software, la literatura de interacción humano-computador adopta el System Usability Scale (SUS) como instrumento estandarizado y robusto de evaluación de usabilidad \cite{brooke1996sus, bangor2008sus}. Por otra parte, desde la perspectiva algorítmica y de estructuras de datos, la gestión ágil fundamenta el uso de Tableros Kanban para limitar el trabajo en progreso ($WIP$) y optimizar el flujo de tareas \cite{ahmad2018kanban}, combinados con Diagramas de Gantt para la representación temporal de plazos y fechas límite \cite{wilson2003gantt}. Sobre estas estructuras, el monitoreo dinámico permite detectar cuellos de botella en columnas críticas y emitir alertas preventivas cuando una actividad supera su fecha estimada de entrega.
 
 \subsection{Trabajos relacionados}
 La revisión sistemática de la literatura académica reciente evidencia diversas aproximaciones para atender la gestión de proyectos en la educación superior:
@@ -179,7 +179,7 @@ Akram et al. \cite{akram2024gams} & Web PHP / MySQL & Roles y notificaciones SMS
 Nurzi et al. \cite{nurzi2022task} & Web / Base de datos & Priorización temporal de tareas & Solo monousuario (individual) \\
 Siddiqui et al. \cite{siddiqui2018gdss} & Soporte a decisiones (DSS) & Automatización de calendarización académica & Orientado al nivel macro administrativo \\
 \midrule
-\textbf{Propuesta} & \textbf{Fullstack (FastAPI + Web)} & \textbf{Flujo de 15 actividades, vista dual Kanban + Gantt, roles y detección de retrasos} & \textbf{Evaluación inicial en muestra piloto} \\
+\textbf{Propuesta} & \textbf{Web (React + Node.js / JSON)} & \textbf{Flujo de 15 actividades, vista dual Kanban + Gantt, roles y detección de retrasos} & \textbf{Evaluación inicial en muestra piloto} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -189,7 +189,7 @@ A partir del análisis comparativo se constata una marcada brecha en el estado d
 
 \section{Metodología}
 \subsection{Enfoque metodológico}
-Para el desarrollo de la investigación y la construcción del artefacto tecnológico se adopta un enfoque de \textbf{Prototipado Incremental y Evolutivo}, correspondiente a proyectos de ingeniería de sistemas en etapas tempranas de formación (Categoría I). Este marco metodológico permite abordar de manera iterativa el modelado de estructuras de datos y componentes visuales, facilitando ciclos continuos de refinamiento funcional a partir de la verificación de requisitos y la retroalimentación de casos de uso representativos del trabajo en equipo.
+Para el desarrollo de la investigación y la construcción del artefacto tecnológico se adopta un enfoque de \textbf{Prototipado Incremental y Evolutivo} \cite{boehm1988spiral}, correspondiente a proyectos de ingeniería de sistemas en etapas tempranas de formación (Categoría I). Este marco metodológico permite abordar de manera iterativa el modelado de estructuras de datos y componentes visuales, facilitando ciclos continuos de refinamiento funcional a partir de la verificación de requisitos y la retroalimentación de casos de uso representativos del trabajo en equipo.
 
 \subsection{Fases y actividades}
 El proceso del proyecto se organiza en dos etapas de ingeniería de software.
@@ -217,13 +217,24 @@ El proceso del proyecto se organiza en dos etapas de ingeniería de software.
 \begin{itemize}
     \item \textbf{Gestión de código y colaboración:} Git y GitHub para el control de versiones y la trazabilidad del desarrollo.
     \item \textbf{Modelado:} Draw.io para la arquitectura, los diagramas UML y los flujogramas.
-    \item \textbf{Plataforma tecnológica del prototipo:} React con TypeScript para la interfaz web adaptable a celular; Supabase (PostgreSQL, autenticación con Google y reglas de acceso por fila) como backend; y un módulo de lógica de dominio independiente de la interfaz y de la base de datos, que calcula bloqueos, ruta crítica y alertas.
+    \item \textbf{Plataforma tecnológica del prototipo:} React con TypeScript para la interfaz web adaptable a escritorio; un servidor HTTP local en Node.js con persistencia en archivos JSON normalizados y selector de cuenta local de demostración como backend; y un módulo de lógica de dominio independiente de la interfaz y de la capa de persistencia, que calcula bloqueos, ruta crítica y alertas.
     \item \textbf{Proceso de desarrollo:} desarrollo guiado por especificaciones con asistencia de agentes de inteligencia artificial.
     \item \textbf{Evaluación:} escala SUS \cite{brooke1996sus} y casos de prueba funcionales.
 \end{itemize}
 
 \section{Análisis y Modelamiento Funcional}
 \subsection{Requisitos}
+A partir del diagnóstico inicial y de la delimitación del prototipo, se priorizaron seis requisitos funcionales esenciales y tres no funcionales:
+\begin{itemize}
+    \item \textbf{RF1 (Acceso y espacios compartidos):} Selección de una cuenta local de demostración, creación de proyectos con código de invitación y unión de integrantes existentes.
+    \item \textbf{RF2 (Gestión de tareas):} Creación, edición y eliminación de tareas con título, responsable, fecha de inicio, fecha límite, estado y nota de seguimiento.
+    \item \textbf{RF3 (Precedencia y bloqueo automático):} Declaración de tareas predecesoras con validación de aciclicidad y transición automática hacia el estado \textit{Bloqueadas} mientras existan predecesoras sin concluir.
+    \item \textbf{RF4 (Tablero Kanban y vista temporal):} Visualización del flujo en cuatro columnas (\textit{Por hacer}, \textit{En curso}, \textit{Bloqueadas} y \textit{Hechas}) junto con una línea de tiempo tipo Gantt para tareas con fechas y dependencias.
+    \item \textbf{RF5 (Alertas y ruta crítica):} Cálculo al cargar el proyecto de alertas por retraso con impacto, tareas por vencer, acumulación en columna y resaltado de la ruta crítica.
+    \item \textbf{RF6 (Cierre del proyecto):} Registro del cierre formal del proyecto con un resumen de aportes por integrante visible para el grupo.
+\end{itemize}
+
+Como requisitos no funcionales se definieron: interfaz web adaptable a pantallas de escritorio mediante Tailwind CSS, persistencia local en archivos JSON legibles por humanos con indentación de dos espacios y aislamiento estricto de la lógica de dominio respecto de la interfaz y del servidor.
 \subsection{Modelo funcional}
 El modelo funcional describe el ciclo de trabajo que la aplicación guía al usuario, estructurado en 15 actividades agrupadas en tres macrofases. Es una guía y no un proceso obligatorio: cada grupo puede omitir los pasos que no necesite.
 
@@ -243,19 +254,39 @@ El modelo funcional describe el ciclo de trabajo que la aplicación guía al usu
 
 El prototipo implementa por completo las actividades 2, 3 y 5 a 13, y ofrece soporte básico para las actividades 1, 4, 14 y 15 mediante un campo de objetivo del proyecto, el cierre del proyecto y un resumen de tareas completadas por integrante.
 \subsection{Diseño de la solución}
+La arquitectura del prototipo sigue el criterio de descomposición modular de Parnas \cite{parnas1972criteria}, separando el sistema en tres capas desacopladas:
+\begin{enumerate}
+    \item \textbf{Capa de presentación:} Aplicación web en React y TypeScript que organiza el flujo en vistas de acceso (\texttt{LoginPage}), panel de proyectos (\texttt{DashboardPage}) y espacio de trabajo (\texttt{ProjectPage}).
+    \item \textbf{Módulo de lógica de dominio:} Implementado en TypeScript puro (\texttt{domain/tasks.ts}) sin dependencias del DOM ni de la capa de red. Modela las dependencias como un grafo dirigido acíclico (DAG) \cite{kahn1962topological} para impedir ciclos (\texttt{wouldCreateCycle}), normalizar bloqueos (\texttt{normalizeTasks}), validar rangos de fechas (\texttt{validateTaskDates}), calcular la ruta crítica mediante el método CPM (\texttt{computeCriticalPathIds}) \cite{kelley1959cpm} y generar alertas preventivas (\texttt{buildProjectAlerts}).
+    \item \textbf{Capa de persistencia local:} Servidor HTTP en Node.js (\texttt{sistema/server/index.mjs}) que expone recursos REST sobre JSON \cite{fielding2000rest} y serializa las escrituras mediante una cola asíncrona (\texttt{enqueueWrite}) sobre cinco tablas normalizadas en \texttt{sistema/data/}: \texttt{usuarios.json}, \texttt{proyectos.json}, \texttt{integrantes.json}, \texttt{tareas.json} y \texttt{dependencias.json}.
+\end{enumerate}
 
 \section{Desarrollo del Prototipo}
 \subsection{Tecnologías y herramientas}
+El frontend se construyó con React~18, TypeScript y Tailwind CSS bajo Vite. El uso de tipado estático en TypeScript permite detectar errores de contrato entre componentes y dominio en tiempo de compilación \cite{gao2017type}. En el entorno de desarrollo, Vite redirige las peticiones \texttt{/api} hacia el servidor local de Node.js en el puerto \texttt{3001}. El backend utiliza exclusivamente módulos nativos de Node.js (\texttt{node:http}, \texttt{node:fs/promises} y \texttt{node:crypto}), evitando dependencias externas de base de datos para simplificar la ejecución local. Las pruebas automatizadas se ejecutan con Vitest en entorno \texttt{jsdom}.
+
 \subsection{Implementación}
+El servidor local implementa los endpoints \texttt{GET /api/users}, \texttt{GET/POST /api/projects}, \texttt{POST /api/projects/join}, \texttt{GET /api/projects/:id}, \texttt{POST /api/projects/:id/close}, \texttt{POST /api/projects/:id/tasks} y \texttt{PATCH/DELETE /api/tasks/:id}. En cada creación, actualización o eliminación de tareas, el servidor aplica \texttt{normalizeProjectTasks} antes de persistir \texttt{tareas.json} y \texttt{dependencias.json}, garantizando consistencia entre el estado de bloqueo y las predecesoras.
+
+En el cliente, \texttt{apiClient.ts} centraliza la comunicación HTTP y gestiona la sesión de demostración en \texttt{localStorage} (\texttt{soea\_local\_user}). El espacio de trabajo integra el tablero Kanban (\texttt{KanbanBoard}) \cite{ahmad2018kanban}, la vista temporal (\texttt{TimelineView}) \cite{wilson2003gantt}, el panel de alertas (\texttt{AlertsView}) y los cajones laterales para edición de tareas (\texttt{TaskDrawer}), invitación (\texttt{InviteDrawer}) y cierre (\texttt{CloseProjectDrawer}).
+
 \subsection{Repositorio y demostración}
+El proyecto se gestiona en GitHub bajo una estrategia de desarrollo guiado por especificaciones (\texttt{specs/}) con ramas por historia de usuario y commits convencionales. La carpeta \texttt{sistema/} contiene \texttt{frontend/}, \texttt{server/} y \texttt{data/} con un conjunto inicial de datos de demostración. Para ejecutar la demostración en una máquina local se inicia el servidor JSON (\texttt{npm start} en \texttt{sistema/server}) y la aplicación web (\texttt{npm run dev} en \texttt{sistema/frontend}).
 
 \section{Pruebas y Resultados}
 \subsection{Casos de prueba}
+Siguiendo buenas prácticas de verificación unitaria \cite{runeson2006unit}, se implementaron suites automatizadas con Vitest para la lógica de dominio (\texttt{domain/tasks.test.ts}) y los flujos principales de interfaz (\texttt{App.test.tsx}, \texttt{LoginPage.test.tsx}, \texttt{DashboardPage.test.tsx}, \texttt{ProjectPage.test.tsx}, \texttt{AppLayout.test.tsx} y \texttt{CreateOrJoinProjectModal.test.tsx}). Los casos cubren el bloqueo y desbloqueo automático por predecesoras, detección de ciclos directos y transitivos, validación de fechas, cálculo de ruta crítica, generación de alertas y navegación entre vistas. Adicionalmente, el protocolo de Etapa~II contempla pruebas funcionales de extremo a extremo y una evaluación de usabilidad mediante el cuestionario SUS \cite{brooke1996sus} con al menos 10 participantes, tomando como referencia el umbral aceptable de 68 puntos \cite{bangor2008sus}.
+
 \subsection{Resultados obtenidos}
+Al cierre de la versión con servidor JSON local, el prototipo permite crear y unirse a proyectos, administrar tareas con dependencias y persistir los cambios en tiempo real sobre \texttt{sistema/data/*.json}, manteniendo sincronizadas las vistas Kanban, línea de tiempo y alertas. La ejecución piloto con usuarios reales y el cálculo del puntaje SUS promedio quedan programados como la actividad final de validación de la Etapa~II, por lo que los resultados cuantitativos de usabilidad se reportarán una vez completada dicha muestra.
 
 \section{Discusión}
+La decisión arquitectónica de emplear un servidor HTTP local en Node.js con persistencia en archivos JSON simplificó el despliegue y eliminó dependencias de credenciales externas durante la etapa de prototipado académico, facilitando pruebas reproducibles en una sola máquina. Como contrapartida, este diseño no provee autenticación criptográfica ni control de acceso multiusuario en red abierta, aspectos que quedan delimitados fuera del alcance del prototipo de demostración. Por otra parte, el aislamiento del módulo de dominio \cite{parnas1972criteria} y la integración de Kanban con programación temporal \cite{ahmad2018kanban, wilson2003gantt} atacan directamente la dispersión comunicativa y la ambigüedad de prioridades reportadas en la literatura \cite{hussein2021addressing, vilches2019limitaciones, sobaih2021responses}.
 
 \section{Conclusiones y Trabajo Futuro}
+Se diseñó e implementó un prototipo funcional para la gestión colaborativa de tareas que combina tablero Kanban, control de precedencias sin ciclos, bloqueo automático, ruta crítica, vista temporal y alertas preventivas sobre una arquitectura ligera en React, TypeScript y Node.js con persistencia JSON. La separación estricta de la lógica de dominio favorece la mantenibilidad y la verificación unitaria del comportamiento crítico.
+
+Como trabajo futuro se proyecta: (i) completar la evaluación piloto con al menos 10 usuarios mediante la escala SUS y contrastar el puntaje con la referencia de 68 puntos \cite{bangor2008sus}; (ii) incorporar persistencia remota multiusuario y autenticación segura para entornos de producción; y (iii) habilitar una guía interactiva opcional basada en las 15 actividades del modelo funcional para equipos sin experiencia previa en gestión de proyectos.
 
 \section*{Agradecimiento}
 
