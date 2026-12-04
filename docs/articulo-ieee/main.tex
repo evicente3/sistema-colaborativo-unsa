@@ -252,7 +252,14 @@ El modelo funcional describe el ciclo de trabajo que la aplicación guía al usu
     \item Las alertas se calculan al ingresar a la aplicación y cubren tareas próximas a vencer o vencidas, tareas retrasadas que bloquean a otras, acumulación excesiva en una columna y desbalance de carga entre integrantes.
 \end{itemize}
 
-El prototipo implementa por completo las actividades 2, 3 y 5 a 13, y ofrece soporte básico para las actividades 1, 4, 14 y 15 mediante un campo de objetivo del proyecto, el cierre del proyecto y un resumen de tareas completadas por integrante.
+El prototipo implementa por completo las actividades 2, 3 y 5 a 13, y ofrece soporte básico para las actividades 1, 4, 14 y 15 mediante un campo de objetivo del proyecto, el cierre del proyecto y un resumen de tareas completadas por integrante. En la Fig.~\ref{fig:flujo_reglas} se resume el flujo de validación y cálculo automático que aplica el sistema cada vez que se registran o actualizan tareas y dependencias.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{flujo_reglas.jpg}
+\caption{Flujo de validación de fechas, detección de ciclos y cálculo automático de bloqueos, ruta crítica y alertas.}
+\label{fig:flujo_reglas}
+\end{figure}
 \subsection{Diseño de la solución}
 La arquitectura del prototipo sigue el criterio de descomposición modular de Parnas \cite{parnas1972criteria}, separando el sistema en tres capas desacopladas:
 \begin{enumerate}
