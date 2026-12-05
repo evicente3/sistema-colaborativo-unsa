@@ -3,6 +3,7 @@ export type TaskStatus = 'Por hacer' | 'En curso' | 'Bloqueadas' | 'Hechas'
 export interface DomainTask {
   id: string
   title: string
+  assignee_id?: string | null
   owner: string
   initials: string
   startDate: string

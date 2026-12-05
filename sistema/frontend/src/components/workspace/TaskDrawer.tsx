@@ -44,13 +44,14 @@ export function TaskDrawer({
   onSave,
   onDelete,
 }: TaskDrawerProps) {
-  const defaultMember = members[0] ?? { name: 'Equipo', initials: 'EQ' }
   const isEditing = Boolean(task)
   const structureLocked = isClosed || !canEditStructure
   const statusLocked = isClosed || !canEditStatusAndNote
+  const initialOwner =
+    task && task.assignee_id !== null && task.owner && task.owner !== 'Sin asignar' ? task.owner : ''
 
   const [title, setTitle] = useState(task?.title ?? '')
-  const [owner, setOwner] = useState(task?.owner ?? defaultMember.name)
+  const [owner, setOwner] = useState(initialOwner)
   const [startDate, setStartDate] = useState(task?.startDate ?? todayIso())
   const [dueDate, setDueDate] = useState(task?.dueDate ?? todayIso())
   const [durationDays, setDurationDays] = useState<string>(String(task?.durationDays ?? 1))
@@ -104,7 +105,7 @@ export function TaskDrawer({
       return
     }
 
-    const chosenMember = members.find((m) => m.name === owner) ?? defaultMember
+    const chosenMember = owner ? members.find((m) => m.name === owner) : undefined
     const effectiveStatus: TaskStatus = hasUnfinishedPred
       ? 'Bloqueadas'
       : status === 'Bloqueadas'
@@ -114,8 +115,9 @@ export function TaskDrawer({
     onSave({
       id: task?.id,
       title: title.trim(),
-      owner: chosenMember.name,
-      initials: chosenMember.initials,
+      assignee_id: chosenMember ? undefined : null,
+      owner: chosenMember ? chosenMember.name : 'Sin asignar',
+      initials: chosenMember ? chosenMember.initials : '—',
       startDate,
       dueDate,
       durationDays: parsedDuration,
@@ -163,6 +165,7 @@ export function TaskDrawer({
                 onChange={(event) => setOwner(event.target.value)}
                 disabled={structureLocked}
               >
+                <option value="">Sin asignar</option>
                 {members.map((member) => (
                   <option key={member.name} value={member.name}>
                     {member.name}

@@ -71,15 +71,16 @@ function hydrateTasks(projectId, tasks, dependencies, users) {
   return tasks
     .filter((t) => t.project_id === projectId)
     .map((task) => {
-      const owner = userById.get(task.assignee_id) ?? { full_name: 'Equipo', initials: 'EQ' }
+      const owner = task.assignee_id ? userById.get(task.assignee_id) : null
       const predecessors = dependencies
         .filter((d) => d.task_id === task.id)
         .map((d) => d.predecessor_id)
       return {
         id: task.id,
         title: task.title,
-        owner: owner.full_name,
-        initials: owner.initials,
+        assignee_id: task.assignee_id ?? null,
+        owner: owner ? owner.full_name : 'Sin asignar',
+        initials: owner ? owner.initials : '—',
         startDate: task.start_date,
         dueDate: task.due_date,
         durationDays: parseDurationDays(task.duration_days, 1),
@@ -324,14 +325,19 @@ export const server = createServer(async (req, res) => {
         if (getMemberRole(members, projectId, body.userId) !== 'coordinator') {
           return { error: 'Solo el coordinador del proyecto puede crear tareas.', status: 403 }
         }
-        const ownerUser =
-          users.find((u) => u.full_name === body.owner) ?? users[0] ?? { id: 'u-ana' }
+        const isUnassigned =
+          body.assignee_id === null || body.owner === '' || body.owner === 'Sin asignar'
+        const ownerUser = isUnassigned
+          ? null
+          : body.assignee_id
+            ? users.find((u) => u.id === body.assignee_id) ?? null
+            : users.find((u) => u.full_name === body.owner) ?? null
         const taskId = `task-${randomUUID().slice(0, 8)}`
         const nextTask = {
           id: taskId,
           project_id: projectId,
           title: String(body.title || '').trim(),
-          assignee_id: ownerUser.id,
+          assignee_id: ownerUser ? ownerUser.id : null,
           start_date: body.startDate || '',
           due_date: body.dueDate || '',
           duration_days: parseDurationDays(body.durationDays, 1),
@@ -379,12 +385,16 @@ export const server = createServer(async (req, res) => {
               status: 403,
             }
           }
-          const currentOwnerName = users.find((u) => u.id === existing.assignee_id)?.full_name
+          const currentOwnerName = existing.assignee_id
+            ? (users.find((u) => u.id === existing.assignee_id)?.full_name ?? 'Sin asignar')
+            : 'Sin asignar'
           const currentPreds = dependencies
             .filter((d) => d.task_id === taskId)
             .map((d) => d.predecessor_id)
           const structuralChanged =
             (body.title !== undefined && String(body.title).trim() !== existing.title) ||
+            (body.assignee_id !== undefined &&
+              body.assignee_id !== (existing.assignee_id ?? null)) ||
             (body.owner !== undefined && body.owner !== currentOwnerName) ||
             (body.startDate !== undefined && body.startDate !== existing.start_date) ||
             (body.dueDate !== undefined && body.dueDate !== existing.due_date) ||
@@ -399,16 +409,23 @@ export const server = createServer(async (req, res) => {
             }
           }
         }
-        const ownerUser = body.owner
-          ? users.find((u) => u.full_name === body.owner) ?? { id: existing.assignee_id }
-          : { id: existing.assignee_id }
+        let nextAssigneeId = existing.assignee_id ?? null
+        if (body.assignee_id === null || body.owner === '' || body.owner === 'Sin asignar') {
+          nextAssigneeId = null
+        } else if (body.assignee_id !== undefined) {
+          const found = users.find((u) => u.id === body.assignee_id)
+          if (found) nextAssigneeId = found.id
+        } else if (body.owner !== undefined) {
+          const found = users.find((u) => u.full_name === body.owner)
+          if (found) nextAssigneeId = found.id
+        }
 
         const updatedTasks = tasks.map((t) =>
           t.id === taskId
             ? {
                 ...t,
                 title: body.title !== undefined ? String(body.title).trim() : t.title,
-                assignee_id: ownerUser.id,
+                assignee_id: nextAssigneeId,
                 start_date: body.startDate !== undefined ? body.startDate : t.start_date,
                 due_date: body.dueDate !== undefined ? body.dueDate : t.due_date,
                 duration_days:

@@ -10,5 +10,13 @@
   {
     "task_id": "task-301ca38c",
     "predecessor_id": "task-3b47439c"
+  },
+  {
+    "task_id": "task-3fa7036d",
+    "predecessor_id": "task-17f1fbea"
+  },
+  {
+    "task_id": "task-3fa7036d",
+    "predecessor_id": "task-301ca38c"
   }
 ]

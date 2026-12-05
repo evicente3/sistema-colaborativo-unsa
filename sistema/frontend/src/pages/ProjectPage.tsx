@@ -113,6 +113,7 @@ export function ProjectPage() {
           email: m.email,
           avatarUrl: m.avatar_url,
           initials: memberInitials(displayName),
+          role: m.role,
         }
       }),
     [members],
@@ -126,8 +127,43 @@ export function ProjectPage() {
     [memberViews],
   )
 
-  const doneCount = normalizedTasks.filter((t) => t.status === 'Hechas').length
-  const totalCount = normalizedTasks.length
+  const currentUserName = currentUser?.full_name?.trim() || ''
+
+  const displayedTasks = useMemo(() => {
+    if (!pendingDelegation) return normalizedTasks
+    const memberByName = new Map(memberViews.map((m) => [m.displayName, m]))
+    const enriched = pendingDelegation.tasks.map((task) => {
+      const matchedMember = memberByName.get(task.owner)
+      if (!matchedMember) return task
+      return {
+        ...task,
+        assignee_id: matchedMember.id,
+        owner: matchedMember.displayName,
+        initials: matchedMember.initials,
+      }
+    })
+    return normalizeTasks(enriched)
+  }, [memberViews, normalizedTasks, pendingDelegation])
+
+  const previewChangesByTaskId = useMemo(() => {
+    if (!pendingDelegation) return new Map<string, { ownerChanged: boolean; dateChanged: boolean }>()
+    const originalById = new Map(normalizedTasks.map((t) => [t.id, t]))
+    const changes = new Map<string, { ownerChanged: boolean; dateChanged: boolean }>()
+    for (const assignment of pendingDelegation.assignments) {
+      const original = originalById.get(assignment.taskId)
+      if (!original) continue
+      const ownerChanged = original.owner !== assignment.owner
+      const dateChanged =
+        original.startDate !== assignment.startDate || original.dueDate !== assignment.dueDate
+      if (ownerChanged || dateChanged) {
+        changes.set(assignment.taskId, { ownerChanged, dateChanged })
+      }
+    }
+    return changes
+  }, [normalizedTasks, pendingDelegation])
+
+  const doneCount = displayedTasks.filter((t) => t.status === 'Hechas').length
+  const totalCount = displayedTasks.length
   const progressPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0
 
   const handleOpenCreateTask = () => {
@@ -171,7 +207,12 @@ export function ProjectPage() {
   }
 
   const handleQuickStatusChange = async (task: DomainTask, nextStatus: TaskStatus) => {
-    if (!isCoordinator && task.owner !== currentUser?.full_name) return
+    if (isClosed) return
+    const hasUnfinishedPredecessor = task.predecessors.some(
+      (predId) => normalizedTasks.find((candidate) => candidate.id === predId)?.status !== 'Hechas',
+    )
+    if (task.status === 'Bloqueadas' || hasUnfinishedPredecessor) return
+    if (!isCoordinator && task.owner !== currentUserName) return
     try {
       const response = await apiClient.updateTask(task.id, { status: nextStatus })
       setTasks(normalizeTasks(response.tasks))
@@ -217,7 +258,7 @@ export function ProjectPage() {
   }
 
   const handleConfirmClose = async () => {
-    if (!projectId) return
+    if (!projectId || !isCoordinator) return
     try {
       await apiClient.closeProject(projectId)
       setIsClosed(true)
@@ -278,6 +319,8 @@ export function ProjectPage() {
               {isClosed ? 'PROYECTO CERRADO' : 'PROYECTO ACTIVO'}
               <span className="eyebrow-sep">·</span>
               {members.length} {members.length === 1 ? 'INTEGRANTE' : 'INTEGRANTES'}
+              <span className="eyebrow-sep">·</span>
+              Tu rol: {isCoordinator ? 'Coordinador' : 'Miembro'}
             </span>
             <h1>{project.name}</h1>
             <p className="project-description">
@@ -297,38 +340,46 @@ export function ProjectPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {isCoordinator && (
+              <button
+                type="button"
+                className="quiet-action whitespace-nowrap"
+                onClick={() => setDrawer('invite')}
+              >
+                <Users size={14} /> Invitar
+              </button>
+            )}
             <button
               type="button"
-              className="quiet-action"
-              onClick={() => setDrawer('invite')}
-            >
-              <Users size={14} /> Invitar
-            </button>
-            <button
-              type="button"
-              className="quiet-action alert-link"
+              className="quiet-action alert-link whitespace-nowrap"
               onClick={() => setView('Alertas')}
             >
               <Bell size={14} /> Alertas
               {alerts.length > 0 && <span className="alert-count">{alerts.length}</span>}
             </button>
-            <button
-              type="button"
-              className="close-project"
-              onClick={() => setDrawer('close')}
-            >
-              <CheckCircle2 size={14} /> Cerrar proyecto
-            </button>
+            {isCoordinator && (
+              <button
+                type="button"
+                className="close-project whitespace-nowrap"
+                onClick={() => setDrawer('close')}
+              >
+                <CheckCircle2 size={14} /> Cerrar proyecto
+              </button>
+            )}
             {!isClosed && isCoordinator && (
               <>
                 <button
                   type="button"
-                  className="secondary-button"
+                  className="secondary-button inline-flex items-center gap-2 whitespace-nowrap px-[14px] py-[9px] text-[12px] leading-normal"
                   onClick={handlePreviewDelegation}
                 >
                   <Sparkles size={14} /> Delegar automáticamente
                 </button>
-                <button type="button" className="primary-button" onClick={handleOpenCreateTask}>
+                <button
+                  type="button"
+                  className="primary-button whitespace-nowrap"
+                  onClick={handleOpenCreateTask}
+                >
                   <Plus size={14} /> Nueva tarea
                 </button>
               </>
@@ -363,6 +414,11 @@ export function ProjectPage() {
                   <span className="avatar">{member.initials}</span>
                 )}
                 <span>{member.displayName}</span>
+                {member.role === 'coordinator' && (
+                  <span className="rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                    Coordinador
+                  </span>
+                )}
                 {member.email && member.email !== member.displayName && (
                   <span className="text-[10px] text-text-muted">({member.email})</span>
                 )}
@@ -406,31 +462,31 @@ export function ProjectPage() {
 
       {pendingDelegation && (
         <section
-          role="dialog"
-          aria-label="Confirmar delegación automática"
-          className="rounded-card border border-border bg-surface-card p-4 shadow-card space-y-3"
+          role="region"
+          aria-label="Vista previa de delegación automática"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-primary/30 bg-primary/5 p-4 shadow-card"
         >
           <div className="space-y-1">
             <h2 className="text-sm font-bold text-text-main">
-              Confirmar delegación automática (HLFET)
+              Vista previa de delegación automática
             </h2>
             <p className="text-xs text-text-muted">
               {pendingDelegation.hasDateChanges
-                ? 'Advertencia: esta acción reasignará responsables y sobrescribirá las fechas de inicio y límite de las tareas pendientes, en curso o bloqueadas. Las tareas hechas se mantienen intactas.'
-                : 'Se actualizarán los responsables de las tareas activas respetando sus dependencias. Las tareas hechas se mantienen intactas.'}
+                ? 'Se muestran los nuevos responsables y fechas propuestas en el tablero. Guarda para aplicar o cancela para revertir.'
+                : 'Se muestran los nuevos responsables propuestos en el tablero. Guarda para aplicar o cancela para revertir.'}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              className="primary-button"
+              className="primary-button whitespace-nowrap"
               onClick={() => void handleConfirmDelegation()}
             >
-              Confirmar delegación ({pendingDelegation.assignments.length} tareas)
+              Guardar cambios
             </button>
             <button
               type="button"
-              className="secondary-button"
+              className="secondary-button inline-flex items-center whitespace-nowrap px-[14px] py-[9px] text-[12px]"
               onClick={() => setPendingDelegation(null)}
             >
               Cancelar
@@ -463,10 +519,13 @@ export function ProjectPage() {
 
       {view === 'Tablero' && (
         <KanbanBoard
-          tasks={normalizedTasks}
+          tasks={displayedTasks}
           criticalIds={criticalIds}
           isClosed={isClosed}
           canCreateTask={isCoordinator}
+          isCoordinator={isCoordinator}
+          currentUserName={currentUserName}
+          previewChangesByTaskId={previewChangesByTaskId}
           onOpenTask={handleOpenEditTask}
           onCreateTask={handleOpenCreateTask}
           onQuickStatusChange={(task, next) => void handleQuickStatusChange(task, next)}
@@ -474,7 +533,7 @@ export function ProjectPage() {
       )}
 
       {view === 'Cronograma' && (
-        <TimelineView tasks={normalizedTasks} onOpenTask={handleOpenEditTask} />
+        <TimelineView tasks={displayedTasks} onOpenTask={handleOpenEditTask} />
       )}
 
       {view === 'Alertas' && (
@@ -524,6 +583,7 @@ export function ProjectPage() {
           tasks={normalizedTasks}
           memberNames={memberOptions}
           isClosed={isClosed}
+          isCoordinator={isCoordinator}
           onClose={() => setDrawer('none')}
           onConfirmClose={() => void handleConfirmClose()}
         />
