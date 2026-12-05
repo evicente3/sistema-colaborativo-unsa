@@ -6,6 +6,7 @@
     "assignee_id": "u-ana",
     "start_date": "2026-11-20",
     "due_date": "2026-11-22",
+    "duration_days": 3,
     "status": "Hechas",
     "note": ""
   },
@@ -16,6 +17,7 @@
     "assignee_id": "u-diego",
     "start_date": "2026-11-21",
     "due_date": "2026-11-23",
+    "duration_days": 3,
     "status": "Hechas",
     "note": ""
   },
@@ -26,6 +28,7 @@
     "assignee_id": "u-ana",
     "start_date": "2026-11-22",
     "due_date": "2026-11-24",
+    "duration_days": 3,
     "status": "En curso",
     "note": "El espacio todavía no ha confirmado disponibilidad."
   },
@@ -36,6 +39,7 @@
     "assignee_id": "u-diego",
     "start_date": "2026-11-24",
     "due_date": "2026-11-30",
+    "duration_days": 7,
     "status": "En curso",
     "note": "Esperando lista final de participantes."
   },
@@ -46,6 +50,7 @@
     "assignee_id": "u-lucia",
     "start_date": "2026-11-25",
     "due_date": "2026-12-03",
+    "duration_days": 9,
     "status": "Por hacer",
     "note": ""
   },
@@ -56,6 +61,7 @@
     "assignee_id": "u-mateo",
     "start_date": "2026-11-27",
     "due_date": "2026-12-05",
+    "duration_days": 9,
     "status": "Por hacer",
     "note": ""
   },
@@ -66,6 +72,7 @@
     "assignee_id": "u-lucia",
     "start_date": "2026-11-25",
     "due_date": "2026-12-04",
+    "duration_days": 10,
     "status": "Bloqueadas",
     "note": ""
   },
@@ -76,6 +83,7 @@
     "assignee_id": "u-mateo",
     "start_date": "2026-11-26",
     "due_date": "2026-12-06",
+    "duration_days": 11,
     "status": "Bloqueadas",
     "note": ""
   },
@@ -86,6 +94,7 @@
     "assignee_id": "u-ana",
     "start_date": "2026-11-20",
     "due_date": "2026-11-25",
+    "duration_days": 6,
     "status": "Hechas",
     "note": ""
   },
@@ -96,6 +105,7 @@
     "assignee_id": "u-diego",
     "start_date": "2026-11-26",
     "due_date": "2026-12-05",
+    "duration_days": 10,
     "status": "Por hacer",
     "note": ""
   }

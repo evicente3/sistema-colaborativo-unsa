@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AlertCircle, ArrowRight, Bell, CheckCircle2, Copy, Plus, Users } from 'lucide-react'
+import { AlertCircle, ArrowRight, Bell, CheckCircle2, Copy, Plus, Sparkles, Users } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { AlertsView } from '../components/workspace/AlertsView'
 import { CloseProjectDrawer } from '../components/workspace/CloseProjectDrawer'
@@ -7,6 +7,7 @@ import { InviteDrawer } from '../components/workspace/InviteDrawer'
 import { KanbanBoard } from '../components/workspace/KanbanBoard'
 import { TaskDrawer } from '../components/workspace/TaskDrawer'
 import { TimelineView } from '../components/workspace/TimelineView'
+import { scheduleTasksWithHlfet, type HlfetScheduleResult } from '../domain/hlfet'
 import {
   buildProjectAlerts,
   computeCriticalPathIds,
@@ -16,6 +17,7 @@ import {
 } from '../domain/tasks'
 import {
   apiClient,
+  getStoredUser,
   type ProjectMember,
   type ProjectSummary,
 } from '../lib/apiClient'
@@ -46,6 +48,12 @@ export function ProjectPage() {
   const [editingTask, setEditingTask] = useState<DomainTask | null>(null)
   const [tasks, setTasks] = useState<DomainTask[]>([])
   const [isClosed, setIsClosed] = useState(false)
+  const [pendingDelegation, setPendingDelegation] = useState<HlfetScheduleResult | null>(null)
+  const [delegationError, setDelegationError] = useState<string | null>(null)
+
+  const currentUser = getStoredUser()
+  const currentMember = members.find((m) => m.user_id === currentUser?.id)
+  const isCoordinator = currentMember?.role === 'coordinator'
 
   const loadProject = useCallback(async () => {
     if (!projectId) {
@@ -123,6 +131,7 @@ export function ProjectPage() {
   const progressPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0
 
   const handleOpenCreateTask = () => {
+    if (!isCoordinator || isClosed) return
     setEditingTask(null)
     setDrawer('task')
   }
@@ -136,7 +145,10 @@ export function ProjectPage() {
     if (!projectId) return
     try {
       const response = draft.id
-        ? await apiClient.updateTask(draft.id, draft)
+        ? await apiClient.updateTask(
+            draft.id,
+            isCoordinator ? draft : { status: draft.status, note: draft.note },
+          )
         : await apiClient.createTask(projectId, draft)
       setTasks(normalizeTasks(response.tasks))
       setDrawer('none')
@@ -147,6 +159,7 @@ export function ProjectPage() {
   }
 
   const handleDeleteTask = async (taskId: string) => {
+    if (!isCoordinator) return
     try {
       const response = await apiClient.deleteTask(taskId)
       setTasks(normalizeTasks(response.tasks))
@@ -158,11 +171,48 @@ export function ProjectPage() {
   }
 
   const handleQuickStatusChange = async (task: DomainTask, nextStatus: TaskStatus) => {
+    if (!isCoordinator && task.owner !== currentUser?.full_name) return
     try {
       const response = await apiClient.updateTask(task.id, { status: nextStatus })
       setTasks(normalizeTasks(response.tasks))
     } catch {
       setErrorMessage('No se pudo actualizar el estado de la tarea.')
+    }
+  }
+
+  const handlePreviewDelegation = () => {
+    if (!isCoordinator || isClosed) return
+    setDelegationError(null)
+    try {
+      const result = scheduleTasksWithHlfet(normalizedTasks, memberOptions)
+      if (result.assignments.length === 0) {
+        setDelegationError('No hay tareas pendientes o en curso para delegar.')
+        return
+      }
+      setPendingDelegation(result)
+    } catch (error) {
+      setDelegationError(
+        error instanceof Error ? error.message : 'No se pudo calcular la delegación automática.',
+      )
+    }
+  }
+
+  const handleConfirmDelegation = async () => {
+    if (!projectId || !pendingDelegation) return
+    try {
+      const response = await apiClient.delegateProject(
+        projectId,
+        pendingDelegation.assignments.map((a) => ({
+          taskId: a.taskId,
+          owner: a.owner,
+          startDate: a.startDate,
+          dueDate: a.dueDate,
+        })),
+      )
+      setTasks(normalizeTasks(response.tasks))
+      setPendingDelegation(null)
+    } catch {
+      setErrorMessage('No se pudo aplicar la delegación automática en el servidor local.')
     }
   }
 
@@ -269,10 +319,19 @@ export function ProjectPage() {
             >
               <CheckCircle2 size={14} /> Cerrar proyecto
             </button>
-            {!isClosed && (
-              <button type="button" className="primary-button" onClick={handleOpenCreateTask}>
-                <Plus size={14} /> Nueva tarea
-              </button>
+            {!isClosed && isCoordinator && (
+              <>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={handlePreviewDelegation}
+                >
+                  <Sparkles size={14} /> Delegar automáticamente
+                </button>
+                <button type="button" className="primary-button" onClick={handleOpenCreateTask}>
+                  <Plus size={14} /> Nueva tarea
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -336,6 +395,50 @@ export function ProjectPage() {
         </div>
       </section>
 
+      {delegationError && (
+        <div
+          role="alert"
+          className="rounded-card border border-alert-late/25 bg-alert-late-soft px-4 py-3 text-xs font-semibold text-alert-late-text"
+        >
+          {delegationError}
+        </div>
+      )}
+
+      {pendingDelegation && (
+        <section
+          role="dialog"
+          aria-label="Confirmar delegación automática"
+          className="rounded-card border border-border bg-surface-card p-4 shadow-card space-y-3"
+        >
+          <div className="space-y-1">
+            <h2 className="text-sm font-bold text-text-main">
+              Confirmar delegación automática (HLFET)
+            </h2>
+            <p className="text-xs text-text-muted">
+              {pendingDelegation.hasDateChanges
+                ? 'Advertencia: esta acción reasignará responsables y sobrescribirá las fechas de inicio y límite de las tareas pendientes, en curso o bloqueadas. Las tareas hechas se mantienen intactas.'
+                : 'Se actualizarán los responsables de las tareas activas respetando sus dependencias. Las tareas hechas se mantienen intactas.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => void handleConfirmDelegation()}
+            >
+              Confirmar delegación ({pendingDelegation.assignments.length} tareas)
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => setPendingDelegation(null)}
+            >
+              Cancelar
+            </button>
+          </div>
+        </section>
+      )}
+
       {view === 'Tablero' && impactAlert && (
         <button
           type="button"
@@ -363,6 +466,7 @@ export function ProjectPage() {
           tasks={normalizedTasks}
           criticalIds={criticalIds}
           isClosed={isClosed}
+          canCreateTask={isCoordinator}
           onOpenTask={handleOpenEditTask}
           onCreateTask={handleOpenCreateTask}
           onQuickStatusChange={(task, next) => void handleQuickStatusChange(task, next)}
@@ -391,6 +495,11 @@ export function ProjectPage() {
           allTasks={normalizedTasks}
           members={memberOptions}
           isClosed={isClosed}
+          canEditStructure={isCoordinator}
+          canEditStatusAndNote={
+            isCoordinator ||
+            (editingTask !== null && editingTask.owner === currentUser?.full_name)
+          }
           onClose={() => {
             setDrawer('none')
             setEditingTask(null)

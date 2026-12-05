@@ -7,6 +7,7 @@ export interface DomainTask {
   initials: string
   startDate: string
   dueDate: string
+  durationDays?: number
   status: TaskStatus
   predecessors: string[]
   note: string
@@ -115,7 +116,10 @@ export function normalizeTasks(tasks: readonly DomainTask[]): DomainTask[] {
   })
 }
 
-function taskDurationDays(task: DomainTask): number {
+export function taskDurationDays(task: DomainTask): number {
+  if (typeof task.durationDays === 'number' && Number.isFinite(task.durationDays) && task.durationDays >= 1) {
+    return Math.round(task.durationDays)
+  }
   const start = parseUtcDay(task.startDate)
   const due = parseUtcDay(task.dueDate)
   if (start !== null && due !== null && due >= start) {

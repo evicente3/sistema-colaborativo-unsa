@@ -1,8 +1,8 @@
 [
-  { "project_id": "volunteer", "user_id": "u-ana", "joined_at": "2026-11-20T10:00:00Z" },
-  { "project_id": "volunteer", "user_id": "u-diego", "joined_at": "2026-11-20T10:05:00Z" },
-  { "project_id": "volunteer", "user_id": "u-lucia", "joined_at": "2026-11-20T10:10:00Z" },
-  { "project_id": "volunteer", "user_id": "u-mateo", "joined_at": "2026-11-20T10:15:00Z" },
-  { "project_id": "garden", "user_id": "u-ana", "joined_at": "2026-11-18T10:00:00Z" },
-  { "project_id": "garden", "user_id": "u-diego", "joined_at": "2026-11-18T10:05:00Z" }
+  { "project_id": "volunteer", "user_id": "u-ana", "role": "coordinator", "joined_at": "2026-11-20T10:00:00Z" },
+  { "project_id": "volunteer", "user_id": "u-diego", "role": "member", "joined_at": "2026-11-20T10:05:00Z" },
+  { "project_id": "volunteer", "user_id": "u-lucia", "role": "member", "joined_at": "2026-11-20T10:10:00Z" },
+  { "project_id": "volunteer", "user_id": "u-mateo", "role": "member", "joined_at": "2026-11-20T10:15:00Z" },
+  { "project_id": "garden", "user_id": "u-ana", "role": "coordinator", "joined_at": "2026-11-18T10:00:00Z" },
+  { "project_id": "garden", "user_id": "u-diego", "role": "member", "joined_at": "2026-11-18T10:05:00Z" }
 ]
