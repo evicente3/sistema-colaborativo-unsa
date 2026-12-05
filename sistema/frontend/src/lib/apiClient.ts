@@ -16,11 +16,14 @@ export interface ProjectSummary {
   created_at: string
 }
 
+export type MemberRole = 'coordinator' | 'member'
+
 export interface ProjectMember {
   user_id: string
   email: string | null
   full_name: string | null
   avatar_url: string | null
+  role?: MemberRole
   joined_at: string
 }
 
@@ -112,18 +115,33 @@ export const apiClient = {
       `/api/projects/${encodeURIComponent(projectId)}/tasks`,
       {
         method: 'POST',
-        body: JSON.stringify(draft),
+        body: JSON.stringify({ ...draft, userId: getStoredUser()?.id ?? '' }),
       },
     ),
 
   updateTask: (taskId: string, patch: Partial<DomainTask>) =>
     requestJson<{ tasks: DomainTask[] }>(`/api/tasks/${encodeURIComponent(taskId)}`, {
       method: 'PATCH',
-      body: JSON.stringify(patch),
+      body: JSON.stringify({ ...patch, userId: getStoredUser()?.id ?? '' }),
     }),
 
   deleteTask: (taskId: string) =>
-    requestJson<{ tasks: DomainTask[] }>(`/api/tasks/${encodeURIComponent(taskId)}`, {
-      method: 'DELETE',
-    }),
+    requestJson<{ tasks: DomainTask[] }>(
+      `/api/tasks/${encodeURIComponent(taskId)}?userId=${encodeURIComponent(getStoredUser()?.id ?? '')}`,
+      {
+        method: 'DELETE',
+      },
+    ),
+
+  delegateProject: (
+    projectId: string,
+    assignments: Array<{ taskId: string; owner: string; startDate: string; dueDate: string }>,
+  ) =>
+    requestJson<{ tasks: DomainTask[] }>(
+      `/api/projects/${encodeURIComponent(projectId)}/delegate`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ userId: getStoredUser()?.id ?? '', assignments }),
+      },
+    ),
 }

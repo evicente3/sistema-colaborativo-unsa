@@ -12,6 +12,7 @@ export interface KanbanBoardProps {
   tasks: DomainTask[]
   criticalIds: Set<string>
   isClosed: boolean
+  canCreateTask?: boolean
   onOpenTask: (task: DomainTask) => void
   onCreateTask: () => void
   onQuickStatusChange: (task: DomainTask, nextStatus: TaskStatus) => void
@@ -21,6 +22,7 @@ export function KanbanBoard({
   tasks,
   criticalIds,
   isClosed,
+  canCreateTask = true,
   onOpenTask,
   onCreateTask,
   onQuickStatusChange,
@@ -128,7 +130,7 @@ export function KanbanBoard({
                 )
               })}
 
-              {status === 'Por hacer' && !isClosed && (
+              {status === 'Por hacer' && !isClosed && canCreateTask && (
                 <button type="button" className="add-card" onClick={onCreateTask}>
                   <Plus size={13} /> Añadir tarea
                 </button>

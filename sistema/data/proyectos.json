@@ -14,5 +14,13 @@
     "invite_code": "SOEA-88HU",
     "status": "En curso",
     "created_at": "2026-11-18T10:00:00Z"
+  },
+  {
+    "id": "proj-a1ef13c2",
+    "name": "Proyecto Prueba 1",
+    "goal": "Espacio colaborativo del equipo.",
+    "invite_code": "SOEA-7FE0",
+    "status": "En curso",
+    "created_at": "2026-12-05T00:49:59.611Z"
   }
 ]

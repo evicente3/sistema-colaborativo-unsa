@@ -17,7 +17,7 @@ Any small group sharing a goal and coordinating activities (study teams, volunte
 ## Principles
 - **Simplicity over completeness:** Keep the UI and workflows lightweight; neutral, domain-agnostic language.
 - **Guided, not rigid:** Offer a 15-activity collaborative flow as an optional guide; groups skip what they do not need.
-- **Equal participation & group-only visibility:** All project members can create, edit, reassign, and update deadlines; contribution summaries stay private to the group (never shared with external evaluators) to protect cohesion.
+- **Role-based governance & group-only visibility:** A project `coordinator` manages planning and operative order (create/delete tasks, edit `durationDays`, dependencies, owners, dates, and execute HLFET delegation), while a `member` can update `status` and `notes` on tasks assigned to them; contribution summaries stay private to the group (never shared with external evaluators) to protect cohesion.
 - **Strict domain isolation:** Dependency, blocking, critical path, and alert rules live in a pure module independent of UI and database.
 
 ## v1 scope

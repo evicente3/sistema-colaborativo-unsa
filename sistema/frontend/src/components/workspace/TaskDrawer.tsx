@@ -18,6 +18,8 @@ export interface TaskDrawerProps {
   allTasks: DomainTask[]
   members: MemberOption[]
   isClosed: boolean
+  canEditStructure?: boolean
+  canEditStatusAndNote?: boolean
   onClose: () => void
   onSave: (draft: Omit<DomainTask, 'id'> & { id?: string }) => void
   onDelete?: (taskId: string) => void
@@ -36,17 +38,22 @@ export function TaskDrawer({
   allTasks,
   members,
   isClosed,
+  canEditStructure = true,
+  canEditStatusAndNote = true,
   onClose,
   onSave,
   onDelete,
 }: TaskDrawerProps) {
   const defaultMember = members[0] ?? { name: 'Equipo', initials: 'EQ' }
   const isEditing = Boolean(task)
+  const structureLocked = isClosed || !canEditStructure
+  const statusLocked = isClosed || !canEditStatusAndNote
 
   const [title, setTitle] = useState(task?.title ?? '')
   const [owner, setOwner] = useState(task?.owner ?? defaultMember.name)
   const [startDate, setStartDate] = useState(task?.startDate ?? todayIso())
   const [dueDate, setDueDate] = useState(task?.dueDate ?? todayIso())
+  const [durationDays, setDurationDays] = useState<string>(String(task?.durationDays ?? 1))
   const [status, setStatus] = useState<TaskStatus>(task?.status ?? 'Por hacer')
   const [predecessors, setPredecessors] = useState<string[]>(task?.predecessors ?? [])
   const [note, setNote] = useState(task?.note ?? '')
@@ -82,6 +89,11 @@ export function TaskDrawer({
       setError('Escribe un título para la tarea antes de guardarla.')
       return
     }
+    const parsedDuration = Number(durationDays)
+    if (!Number.isInteger(parsedDuration) || parsedDuration < 1) {
+      setError('La duración estimada debe ser un número entero de al menos 1 día.')
+      return
+    }
     const dateError = validateTaskDates(startDate, dueDate)
     if (dateError) {
       setError(dateError)
@@ -106,6 +118,7 @@ export function TaskDrawer({
       initials: chosenMember.initials,
       startDate,
       dueDate,
+      durationDays: parsedDuration,
       status: effectiveStatus,
       predecessors,
       note: note.trim(),
@@ -137,7 +150,7 @@ export function TaskDrawer({
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Ej. Preparar lista de materiales"
-              disabled={isClosed}
+              disabled={structureLocked}
             />
           </div>
 
@@ -148,7 +161,7 @@ export function TaskDrawer({
                 id="task-owner"
                 value={owner}
                 onChange={(event) => setOwner(event.target.value)}
-                disabled={isClosed}
+                disabled={structureLocked}
               >
                 {members.map((member) => (
                   <option key={member.name} value={member.name}>
@@ -168,7 +181,7 @@ export function TaskDrawer({
                 type="date"
                 value={startDate}
                 onChange={(event) => setStartDate(event.target.value)}
-                disabled={isClosed}
+                disabled={structureLocked}
               />
             </div>
 
@@ -179,9 +192,22 @@ export function TaskDrawer({
                 type="date"
                 value={dueDate}
                 onChange={(event) => setDueDate(event.target.value)}
-                disabled={isClosed}
+                disabled={structureLocked}
               />
             </div>
+          </div>
+
+          <div className="field">
+            <label htmlFor="task-duration">Duración estimada (días)</label>
+            <input
+              id="task-duration"
+              type="number"
+              min={1}
+              step={1}
+              value={durationDays}
+              onChange={(event) => setDurationDays(event.target.value)}
+              disabled={structureLocked}
+            />
           </div>
 
           <div className="field">
@@ -197,7 +223,7 @@ export function TaskDrawer({
                   id="task-status"
                   value={status === 'Bloqueadas' ? 'Por hacer' : status}
                   onChange={(event) => setStatus(event.target.value as TaskStatus)}
-                  disabled={isClosed}
+                  disabled={statusLocked}
                 >
                   <option value="Por hacer">Por hacer</option>
                   <option value="En curso">En curso</option>
@@ -220,7 +246,7 @@ export function TaskDrawer({
                       type="checkbox"
                       checked={predecessors.includes(candidate.id)}
                       onChange={() => togglePredecessor(candidate.id)}
-                      disabled={isClosed}
+                      disabled={structureLocked}
                     />
                     <span>{candidate.title}</span>
                     <small>{candidate.status}</small>
@@ -243,15 +269,21 @@ export function TaskDrawer({
               value={note}
               onChange={(event) => setNote(event.target.value)}
               placeholder="Solicita apoyo o explica un cambio de plazo..."
-              disabled={isClosed}
+              disabled={statusLocked}
             />
-            <p className="field-hint">Visible para el equipo del proyecto.</p>
+            <p className="field-hint">
+              {!canEditStructure && canEditStatusAndNote
+                ? 'Como integrante, puedes actualizar el estado y la nota de tus tareas asignadas.'
+                : !canEditStatusAndNote
+                  ? 'Solo lectura: solo el coordinador o la persona asignada puede editar esta tarea.'
+                  : 'Visible para el equipo del proyecto.'}
+            </p>
           </div>
 
           {error && <p className="form-error" role="alert">{error}</p>}
 
           <div className="panel-foot">
-            {isEditing && onDelete && !isClosed && (
+            {isEditing && onDelete && !structureLocked && (
               <button
                 type="button"
                 className="danger-button"
@@ -263,7 +295,7 @@ export function TaskDrawer({
             <button type="button" className="secondary-button" onClick={onClose}>
               Cancelar
             </button>
-            {!isClosed && (
+            {!statusLocked && (
               <button type="submit" className="primary-button">
                 Guardar cambios
               </button>

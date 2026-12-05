@@ -1,4 +1,14 @@
 [
-  { "task_id": "publish-call", "predecessor_id": "confirm-space" },
-  { "task_id": "setup", "predecessor_id": "confirm-space" }
+  {
+    "task_id": "publish-call",
+    "predecessor_id": "confirm-space"
+  },
+  {
+    "task_id": "setup",
+    "predecessor_id": "confirm-space"
+  },
+  {
+    "task_id": "task-301ca38c",
+    "predecessor_id": "task-3b47439c"
+  }
 ]

@@ -53,6 +53,19 @@ function normalizeProjectTasks(tasks, dependencies, projectId) {
   })
 }
 
+function parseDurationDays(value, fallback = 1) {
+  const parsed = Number(value)
+  if (Number.isFinite(parsed) && parsed >= 1) return Math.round(parsed)
+  return fallback
+}
+
+function getMemberRole(members, projectId, userId) {
+  if (!userId) return null
+  const member = members.find((m) => m.project_id === projectId && m.user_id === userId)
+  if (!member) return null
+  return member.role ?? 'member'
+}
+
 function hydrateTasks(projectId, tasks, dependencies, users) {
   const userById = new Map(users.map((u) => [u.id, u]))
   return tasks
@@ -69,6 +82,7 @@ function hydrateTasks(projectId, tasks, dependencies, users) {
         initials: owner.initials,
         startDate: task.start_date,
         dueDate: task.due_date,
+        durationDays: parseDurationDays(task.duration_days, 1),
         status: task.status,
         predecessors,
         note: task.note ?? '',
@@ -149,7 +163,12 @@ export const server = createServer(async (req, res) => {
           created_at: new Date().toISOString(),
         }
         projects.push(project)
-        members.push({ project_id: id, user_id: userId, joined_at: new Date().toISOString() })
+        members.push({
+          project_id: id,
+          user_id: userId,
+          role: 'coordinator',
+          joined_at: new Date().toISOString(),
+        })
         await Promise.all([
           writeTable('proyectos.json', projects),
           writeTable('integrantes.json', members),
@@ -184,6 +203,7 @@ export const server = createServer(async (req, res) => {
         members.push({
           project_id: project.id,
           user_id: userId,
+          role: 'member',
           joined_at: new Date().toISOString(),
         })
         await writeTable('integrantes.json', members)
@@ -218,6 +238,7 @@ export const server = createServer(async (req, res) => {
             email: u?.email ?? null,
             full_name: u?.full_name ?? 'Integrante',
             avatar_url: null,
+            role: m.role ?? 'member',
             joined_at: m.joined_at,
           }
         })
@@ -248,16 +269,61 @@ export const server = createServer(async (req, res) => {
       return
     }
 
+    const delegateMatch = pathname.match(/^\/api\/projects\/([^/]+)\/delegate$/)
+    if (req.method === 'POST' && delegateMatch) {
+      const projectId = decodeURIComponent(delegateMatch[1])
+      const body = await readBody(req)
+      const assignments = Array.isArray(body.assignments) ? body.assignments : []
+      const result = await enqueueWrite(async () => {
+        const [tasks, dependencies, users, members] = await Promise.all([
+          readTable('tareas.json'),
+          readTable('dependencias.json'),
+          readTable('usuarios.json'),
+          readTable('integrantes.json'),
+        ])
+        const role = getMemberRole(members, projectId, body.userId)
+        if (role !== 'coordinator') {
+          return { error: 'Solo el coordinador del proyecto puede delegar tareas automáticamente.', status: 403 }
+        }
+        const assignmentById = new Map(assignments.map((a) => [a.taskId, a]))
+        const updatedTasks = tasks.map((task) => {
+          if (task.project_id !== projectId || task.status === 'Hechas') return task
+          const assigned = assignmentById.get(task.id)
+          if (!assigned) return task
+          const ownerUser = users.find((u) => u.full_name === assigned.owner)
+          return {
+            ...task,
+            assignee_id: ownerUser ? ownerUser.id : task.assignee_id,
+            start_date: assigned.startDate ?? task.start_date,
+            due_date: assigned.dueDate ?? task.due_date,
+          }
+        })
+        const normalized = normalizeProjectTasks(updatedTasks, dependencies, projectId)
+        await writeTable('tareas.json', normalized)
+        return { tasks: hydrateTasks(projectId, normalized, dependencies, users) }
+      })
+      if (result.error) {
+        sendJson(res, result.status, { error: result.error })
+        return
+      }
+      sendJson(res, 200, { tasks: result.tasks })
+      return
+    }
+
     const createTaskMatch = pathname.match(/^\/api\/projects\/([^/]+)\/tasks$/)
     if (req.method === 'POST' && createTaskMatch) {
       const projectId = decodeURIComponent(createTaskMatch[1])
       const body = await readBody(req)
-      const createdTasks = await enqueueWrite(async () => {
-        const [tasks, dependencies, users] = await Promise.all([
+      const createdResult = await enqueueWrite(async () => {
+        const [tasks, dependencies, users, members] = await Promise.all([
           readTable('tareas.json'),
           readTable('dependencias.json'),
           readTable('usuarios.json'),
+          readTable('integrantes.json'),
         ])
+        if (getMemberRole(members, projectId, body.userId) !== 'coordinator') {
+          return { error: 'Solo el coordinador del proyecto puede crear tareas.', status: 403 }
+        }
         const ownerUser =
           users.find((u) => u.full_name === body.owner) ?? users[0] ?? { id: 'u-ana' }
         const taskId = `task-${randomUUID().slice(0, 8)}`
@@ -268,6 +334,7 @@ export const server = createServer(async (req, res) => {
           assignee_id: ownerUser.id,
           start_date: body.startDate || '',
           due_date: body.dueDate || '',
+          duration_days: parseDurationDays(body.durationDays, 1),
           status: body.status || 'Por hacer',
           note: String(body.note || ''),
         }
@@ -281,9 +348,13 @@ export const server = createServer(async (req, res) => {
           writeTable('tareas.json', normalized),
           writeTable('dependencias.json', nextDeps),
         ])
-        return hydrateTasks(projectId, normalized, nextDeps, users)
+        return { tasks: hydrateTasks(projectId, normalized, nextDeps, users) }
       })
-      sendJson(res, 201, { tasks: createdTasks })
+      if (createdResult.error) {
+        sendJson(res, createdResult.status, { error: createdResult.error })
+        return
+      }
+      sendJson(res, 201, { tasks: createdResult.tasks })
       return
     }
 
@@ -292,13 +363,42 @@ export const server = createServer(async (req, res) => {
       const taskId = decodeURIComponent(taskMatch[1])
       const body = await readBody(req)
       const result = await enqueueWrite(async () => {
-        const [tasks, dependencies, users] = await Promise.all([
+        const [tasks, dependencies, users, members] = await Promise.all([
           readTable('tareas.json'),
           readTable('dependencias.json'),
           readTable('usuarios.json'),
+          readTable('integrantes.json'),
         ])
         const existing = tasks.find((t) => t.id === taskId)
-        if (!existing) return null
+        if (!existing) return { error: 'Tarea no encontrada.', status: 404 }
+        const role = getMemberRole(members, existing.project_id, body.userId)
+        if (role !== 'coordinator') {
+          if (role !== 'member' || existing.assignee_id !== body.userId) {
+            return {
+              error: 'Solo puedes actualizar el estado y notas de tus tareas asignadas.',
+              status: 403,
+            }
+          }
+          const currentOwnerName = users.find((u) => u.id === existing.assignee_id)?.full_name
+          const currentPreds = dependencies
+            .filter((d) => d.task_id === taskId)
+            .map((d) => d.predecessor_id)
+          const structuralChanged =
+            (body.title !== undefined && String(body.title).trim() !== existing.title) ||
+            (body.owner !== undefined && body.owner !== currentOwnerName) ||
+            (body.startDate !== undefined && body.startDate !== existing.start_date) ||
+            (body.dueDate !== undefined && body.dueDate !== existing.due_date) ||
+            (body.durationDays !== undefined &&
+              parseDurationDays(body.durationDays, 1) !== parseDurationDays(existing.duration_days, 1)) ||
+            (Array.isArray(body.predecessors) &&
+              JSON.stringify([...body.predecessors].sort()) !== JSON.stringify([...currentPreds].sort()))
+          if (structuralChanged) {
+            return {
+              error: 'Solo el coordinador puede modificar la estructura, fechas o responsables.',
+              status: 403,
+            }
+          }
+        }
         const ownerUser = body.owner
           ? users.find((u) => u.full_name === body.owner) ?? { id: existing.assignee_id }
           : { id: existing.assignee_id }
@@ -311,6 +411,10 @@ export const server = createServer(async (req, res) => {
                 assignee_id: ownerUser.id,
                 start_date: body.startDate !== undefined ? body.startDate : t.start_date,
                 due_date: body.dueDate !== undefined ? body.dueDate : t.due_date,
+                duration_days:
+                  body.durationDays !== undefined
+                    ? parseDurationDays(body.durationDays, parseDurationDays(t.duration_days, 1))
+                    : parseDurationDays(t.duration_days, 1),
                 status: body.status !== undefined ? body.status : t.status,
                 note: body.note !== undefined ? String(body.note) : t.note,
               }
@@ -332,26 +436,31 @@ export const server = createServer(async (req, res) => {
           writeTable('tareas.json', normalized),
           writeTable('dependencias.json', nextDeps),
         ])
-        return hydrateTasks(existing.project_id, normalized, nextDeps, users)
+        return { tasks: hydrateTasks(existing.project_id, normalized, nextDeps, users) }
       })
-      if (!result) {
-        sendJson(res, 404, { error: 'Tarea no encontrada.' })
+      if (result.error) {
+        sendJson(res, result.status, { error: result.error })
         return
       }
-      sendJson(res, 200, { tasks: result })
+      sendJson(res, 200, { tasks: result.tasks })
       return
     }
 
     if (req.method === 'DELETE' && taskMatch) {
       const taskId = decodeURIComponent(taskMatch[1])
+      const userId = url.searchParams.get('userId') || ''
       const result = await enqueueWrite(async () => {
-        const [tasks, dependencies, users] = await Promise.all([
+        const [tasks, dependencies, users, members] = await Promise.all([
           readTable('tareas.json'),
           readTable('dependencias.json'),
           readTable('usuarios.json'),
+          readTable('integrantes.json'),
         ])
         const existing = tasks.find((t) => t.id === taskId)
-        if (!existing) return null
+        if (!existing) return { error: 'Tarea no encontrada.', status: 404 }
+        if (getMemberRole(members, existing.project_id, userId) !== 'coordinator') {
+          return { error: 'Solo el coordinador del proyecto puede eliminar tareas.', status: 403 }
+        }
         const remainingTasks = tasks.filter((t) => t.id !== taskId)
         const remainingDeps = dependencies.filter(
           (d) => d.task_id !== taskId && d.predecessor_id !== taskId,
@@ -365,13 +474,13 @@ export const server = createServer(async (req, res) => {
           writeTable('tareas.json', normalized),
           writeTable('dependencias.json', remainingDeps),
         ])
-        return hydrateTasks(existing.project_id, normalized, remainingDeps, users)
+        return { tasks: hydrateTasks(existing.project_id, normalized, remainingDeps, users) }
       })
-      if (!result) {
-        sendJson(res, 404, { error: 'Tarea no encontrada.' })
+      if (result.error) {
+        sendJson(res, result.status, { error: result.error })
         return
       }
-      sendJson(res, 200, { tasks: result })
+      sendJson(res, 200, { tasks: result.tasks })
       return
     }
 
