@@ -108,5 +108,38 @@
     "duration_days": 10,
     "status": "Por hacer",
     "note": ""
+  },
+  {
+    "id": "task-3b47439c",
+    "project_id": "proj-a1ef13c2",
+    "title": "Tarea 1",
+    "assignee_id": "u-ana",
+    "start_date": "2026-12-05",
+    "due_date": "2026-12-05",
+    "duration_days": 1,
+    "status": "Por hacer",
+    "note": ""
+  },
+  {
+    "id": "task-17f1fbea",
+    "project_id": "proj-a1ef13c2",
+    "title": "Tarea 2",
+    "assignee_id": "u-diego",
+    "start_date": "2026-12-05",
+    "due_date": "2026-12-05",
+    "duration_days": 1,
+    "status": "Por hacer",
+    "note": ""
+  },
+  {
+    "id": "task-301ca38c",
+    "project_id": "proj-a1ef13c2",
+    "title": "Tarea 3",
+    "assignee_id": "u-ana",
+    "start_date": "2026-12-06",
+    "due_date": "2026-12-06",
+    "duration_days": 1,
+    "status": "Bloqueadas",
+    "note": ""
   }
 ]
