@@ -123,4 +123,27 @@ describe('scheduleTasksWithHlfet', () => {
     const cyclic = [makeTask('A', 2, ['B']), makeTask('B', 2, ['A'])]
     expect(() => scheduleTasksWithHlfet(cyclic, MEMBERS)).toThrow(/circulares/i)
   })
+
+  it('assigns unassigned active tasks alongside other active tasks', () => {
+    const tasks: DomainTask[] = [
+      makeTask('u-1', 2, [], {
+        assignee_id: null,
+        owner: 'Sin asignar',
+        initials: '—',
+        status: 'Por hacer',
+      }),
+      makeTask('a-1', 1, ['u-1'], {
+        owner: 'Ana Torres',
+        initials: 'AT',
+        status: 'Bloqueadas',
+      }),
+    ]
+
+    const result = scheduleTasksWithHlfet(tasks, MEMBERS, { startDate: '2026-12-05' })
+    const byId = new Map(result.tasks.map((t) => [t.id, t]))
+
+    expect(result.assignments).toHaveLength(2)
+    expect(byId.get('u-1')?.owner).toBe('Ana Torres')
+    expect(byId.get('a-1')?.owner).toBe('Diego Ruiz')
+  })
 })
