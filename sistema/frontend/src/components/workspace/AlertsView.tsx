@@ -1,13 +1,23 @@
-import { AlertCircle, ArrowRight, Bell, Clock3, SlidersHorizontal } from 'lucide-react'
-import type { DomainAlert } from '../../domain/tasks'
+import { AlertCircle, ArrowRight, Bell, Clock3, SlidersHorizontal, Sparkles } from 'lucide-react'
+import type { DomainAlert, RebalanceSuggestion } from '../../domain/tasks'
 
 export interface AlertsViewProps {
   alerts: DomainAlert[]
+  canReassign?: boolean
   onSelectTask: (taskId: string) => void
   onBackToBoard: () => void
+  onRebalance?: (suggestion: RebalanceSuggestion) => void
+  onDismissAlert?: (alertId: string) => void
 }
 
-export function AlertsView({ alerts, onSelectTask, onBackToBoard }: AlertsViewProps) {
+export function AlertsView({
+  alerts,
+  canReassign = false,
+  onSelectTask,
+  onBackToBoard,
+  onRebalance,
+  onDismissAlert,
+}: AlertsViewProps) {
   return (
     <section className="alerts-view" aria-label="Alertas del proyecto">
       <div className="subpage-head">
@@ -56,15 +66,36 @@ export function AlertsView({ alerts, onSelectTask, onBackToBoard }: AlertsViewPr
                   </div>
                   <h3>{alert.title}</h3>
                   <p>{alert.detail}</p>
-                  {alert.taskId && (
-                    <button
-                      type="button"
-                      className="text-link"
-                      onClick={() => onSelectTask(alert.taskId!)}
-                    >
-                      Ver tarea <ArrowRight size={12} />
-                    </button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-3">
+                    {alert.taskId && (
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() => onSelectTask(alert.taskId!)}
+                      >
+                        Ver tarea <ArrowRight size={12} />
+                      </button>
+                    )}
+                    {alert.rebalance && canReassign && onRebalance && (
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => onRebalance(alert.rebalance!)}
+                      >
+                        <Sparkles size={13} />
+                        Reasignar automáticamente
+                      </button>
+                    )}
+                    {alert.rebalance && onDismissAlert && (
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() => onDismissAlert(alert.id)}
+                      >
+                        Ignorar sugerencia
+                      </button>
+                    )}
+                  </div>
                 </div>
               </article>
             )

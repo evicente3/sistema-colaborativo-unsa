@@ -217,6 +217,7 @@ export const server = createServer(async (req, res) => {
     const projectMatch = pathname.match(/^\/api\/projects\/([^/]+)$/)
     if (req.method === 'GET' && projectMatch) {
       const projectId = decodeURIComponent(projectMatch[1])
+      const userId = url.searchParams.get('userId')
       const [projects, members, users, tasks, dependencies] = await Promise.all([
         readTable('proyectos.json'),
         readTable('integrantes.json'),
@@ -227,6 +228,10 @@ export const server = createServer(async (req, res) => {
       const project = projects.find((p) => p.id === projectId)
       if (!project) {
         sendJson(res, 404, { error: 'Proyecto no encontrado.' })
+        return
+      }
+      if (userId && !members.some((m) => m.project_id === projectId && m.user_id === userId)) {
+        sendJson(res, 403, { error: 'No perteneces a este proyecto.' })
         return
       }
       const userById = new Map(users.map((u) => [u.id, u]))

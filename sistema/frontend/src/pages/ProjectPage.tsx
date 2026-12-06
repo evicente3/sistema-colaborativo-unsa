@@ -13,6 +13,7 @@ import {
   computeCriticalPathIds,
   normalizeTasks,
   type DomainTask,
+  type RebalanceSuggestion,
   type TaskStatus,
 } from '../domain/tasks'
 import {
@@ -50,6 +51,7 @@ export function ProjectPage() {
   const [isClosed, setIsClosed] = useState(false)
   const [pendingDelegation, setPendingDelegation] = useState<HlfetScheduleResult | null>(null)
   const [delegationError, setDelegationError] = useState<string | null>(null)
+  const [dismissedAlertIds, setDismissedAlertIds] = useState<Set<string>>(() => new Set())
 
   const currentUser = getStoredUser()
   const currentMember = members.find((m) => m.user_id === currentUser?.id)
@@ -65,7 +67,7 @@ export function ProjectPage() {
     setErrorMessage(null)
 
     try {
-      const bundle = await apiClient.getProject(projectId)
+      const bundle = await apiClient.getProject(projectId, currentUser?.id)
       if (!bundle) {
         setProject(null)
         setMembers([])
@@ -100,8 +102,6 @@ export function ProjectPage() {
 
   const normalizedTasks = useMemo(() => normalizeTasks(tasks), [tasks])
   const criticalIds = useMemo(() => computeCriticalPathIds(normalizedTasks), [normalizedTasks])
-  const alerts = useMemo(() => buildProjectAlerts(normalizedTasks), [normalizedTasks])
-  const impactAlert = alerts.find((a) => a.label === 'Retraso con impacto' && (a.impact ?? 0) > 0)
 
   const memberViews = useMemo(
     () =>
@@ -126,6 +126,16 @@ export function ProjectPage() {
         : [{ name: 'Equipo', initials: 'EQ' }],
     [memberViews],
   )
+
+  const memberNames = useMemo(() => memberOptions.map((m) => m.name), [memberOptions])
+  const alerts = useMemo(
+    () =>
+      buildProjectAlerts(normalizedTasks, undefined, memberNames).filter(
+        (a) => !dismissedAlertIds.has(a.id),
+      ),
+    [normalizedTasks, memberNames, dismissedAlertIds],
+  )
+  const impactAlert = alerts.find((a) => a.label === 'Retraso con impacto' && (a.impact ?? 0) > 0)
 
   const currentUserName = currentUser?.full_name?.trim() || ''
 
@@ -219,6 +229,20 @@ export function ProjectPage() {
     } catch {
       setErrorMessage('No se pudo actualizar el estado de la tarea.')
     }
+  }
+
+  const handleRebalance = async (suggestion: RebalanceSuggestion) => {
+    if (!isCoordinator || isClosed) return
+    try {
+      const response = await apiClient.updateTask(suggestion.taskId, { owner: suggestion.toOwner })
+      setTasks(normalizeTasks(response.tasks))
+    } catch {
+      setErrorMessage('No se pudo reasignar la tarea automáticamente.')
+    }
+  }
+
+  const handleDismissAlert = (alertId: string) => {
+    setDismissedAlertIds((prev) => new Set(prev).add(alertId))
   }
 
   const handlePreviewDelegation = () => {
@@ -539,11 +563,14 @@ export function ProjectPage() {
       {view === 'Alertas' && (
         <AlertsView
           alerts={alerts}
+          canReassign={isCoordinator && !isClosed}
           onSelectTask={(taskId) => {
             const target = normalizedTasks.find((t) => t.id === taskId)
             if (target) handleOpenEditTask(target)
           }}
           onBackToBoard={() => setView('Tablero')}
+          onRebalance={(suggestion) => void handleRebalance(suggestion)}
+          onDismissAlert={handleDismissAlert}
         />
       )}
 
