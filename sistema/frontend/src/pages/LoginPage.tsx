@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, LockKeyhole, Users } from 'lucide-react'
+import { LockKeyhole, Users } from 'lucide-react'
 import { apiClient, setStoredUser, type LocalUser } from '../lib/apiClient'
 
 const FALLBACK_USER: LocalUser = {
@@ -56,48 +56,20 @@ export function LoginPage() {
 
       <section className="login-layout">
         <div className="login-story">
-          <span className="eyebrow">
-            <span className="status-dot" /> COLABORACIÓN CON PROPÓSITO
-          </span>
-          <h1>El trabajo en equipo, con más claridad.</h1>
+          <h1>Organiza tus proyectos colaborativos.</h1>
           <p>
-            Organiza proyectos colaborativos, acuerda próximos pasos y haz seguimiento a cada
-            entrega sin perder información.
+            Tablero Kanban, control de dependencias entre tareas y alertas tempranas de retraso
+            en un espacio compartido para tu equipo.
           </p>
-          <div className="login-benefits">
-            <span>
-              <Check size={14} /> Proyectos, tareas y dependencias en un mismo lugar
-            </span>
-            <span>
-              <Check size={14} /> Bloqueo automático y alertas para anticiparse a retrasos
-            </span>
-            <span>
-              <Check size={14} /> Un espacio compartido y claro para tu equipo
-            </span>
-          </div>
-          <div className="login-proof">
-            <div className="proof-avatars">
-              <span className="avatar">AT</span>
-              <span className="avatar avatar-dr">DR</span>
-              <span className="avatar avatar-lv">LV</span>
-              <span className="avatar avatar-ml">ML</span>
-            </div>
-            <span>
-              Equipos que organizan buenas ideas
-              <br />
-              <strong>y las convierten en acciones.</strong>
-            </span>
-          </div>
         </div>
 
         <section className="login-card" aria-labelledby="login-title">
           <div className="login-card-brand">
             <span className="brand-mark">S</span>
           </div>
-          <span className="eyebrow login-card-eyebrow">BIENVENIDA A SOEA</span>
           <h2 id="login-title">Inicia sesión</h2>
           <p className="login-card-copy">
-            Elige una cuenta de usuario local para acceder a tus proyectos y probar el flujo.
+            Elige una cuenta local para entrar a tus proyectos y probar el tablero.
           </p>
 
           <div className="field mb-3 text-left">

@@ -22,7 +22,6 @@ export function AlertsView({
     <section className="alerts-view" aria-label="Alertas del proyecto">
       <div className="subpage-head">
         <div>
-          <span className="eyebrow">SEGUIMIENTO DEL PROYECTO</span>
           <h2>Alertas del proyecto</h2>
           <p>Señales calculadas al ingresar para anticiparse a retrasos y cuellos de botella.</p>
         </div>

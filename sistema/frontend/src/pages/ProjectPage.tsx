@@ -338,14 +338,11 @@ export function ProjectPage() {
       <section className="project-head !pt-2">
         <div className="project-title-row flex-wrap gap-3">
           <div>
-            <span className="eyebrow">
-              <span className="status-dot" />
-              {isClosed ? 'PROYECTO CERRADO' : 'PROYECTO ACTIVO'}
-              <span className="eyebrow-sep">·</span>
-              {members.length} {members.length === 1 ? 'INTEGRANTE' : 'INTEGRANTES'}
-              <span className="eyebrow-sep">·</span>
-              Tu rol: {isCoordinator ? 'Coordinador' : 'Miembro'}
-            </span>
+            <p className="mb-1 text-xs font-medium text-text-muted">
+              {isClosed ? 'Proyecto cerrado' : 'Proyecto activo'} · {members.length}{' '}
+              {members.length === 1 ? 'integrante' : 'integrantes'} · Tu rol:{' '}
+              {isCoordinator ? 'Coordinador' : 'Miembro'}
+            </p>
             <h1>{project.name}</h1>
             <p className="project-description">
               Código de invitación:{' '}
