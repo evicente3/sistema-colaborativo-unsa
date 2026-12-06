@@ -42,9 +42,6 @@ export function DashboardPage() {
     <main data-testid="dashboard-page" className="space-y-8">
       <section className="projects-welcome">
         <div>
-          <span className="eyebrow">
-            <span className="status-dot" /> ESPACIO DE TRABAJO
-          </span>
           <h1>Tus proyectos</h1>
           <p>Entra a un espacio compartido o crea uno nuevo para tu grupo.</p>
         </div>

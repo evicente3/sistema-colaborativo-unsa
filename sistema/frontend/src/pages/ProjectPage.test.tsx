@@ -569,8 +569,9 @@ describe('ProjectPage', () => {
 
     const ownerSelect = container.querySelector('#task-owner') as HTMLSelectElement | null
     expect(ownerSelect).toBeTruthy()
-    expect(ownerSelect?.value).toBe('')
-    expect(ownerSelect?.options[0]?.textContent).toBe('Sin asignar')
+    expect(ownerSelect?.value).toBe('__AUTO__')
+    expect(ownerSelect?.options[0]?.textContent).toBe('Automático (Óptimo)')
+    expect(ownerSelect?.options[1]?.textContent).toBe('Sin asignar')
   })
 
   it('shows resolved member name on previously unassigned card during HLFET preview', async () => {

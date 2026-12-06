@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   buildProjectAlerts,
   computeCriticalPathIds,
+  computeTaskWeight,
   normalizeTasks,
+  suggestOptimalAssignee,
+  suggestRebalanceMove,
   validateTaskDates,
   wouldCreateCycle,
   type DomainTask,
@@ -84,5 +87,39 @@ describe('domain/tasks', () => {
     expect(alerts.some((a) => a.label === 'Retraso con impacto' && a.impact === 1)).toBe(true)
     expect(alerts.some((a) => a.label === 'Por vencer' && a.taskId === 'soon')).toBe(true)
     expect(alerts.some((a) => a.label === 'Acumulación en columna')).toBe(true)
+  })
+
+  it('suggests optimal assignee for Flow A using weighted List Scheduling', () => {
+    const tasks: DomainTask[] = [
+      makeTask({ id: 'a1', owner: 'Ana', status: 'Por hacer', startDate: '2026-11-01', dueDate: '2026-11-05' }),
+      makeTask({ id: 'l1', owner: 'Luis', status: 'En curso', startDate: '2026-11-01', dueDate: '2026-11-02' }),
+    ]
+    expect(computeTaskWeight(tasks[1], new Set())).toBe(1)
+    const suggested = suggestOptimalAssignee(
+      { startDate: '2026-11-01', dueDate: '2026-11-02', durationDays: 2, predecessors: [] },
+      tasks,
+      ['Ana', 'Luis'],
+    )
+    expect(suggested?.memberName).toBe('Luis')
+  })
+
+  it('protects critical/in-progress tasks and members who already completed their share in Flow C', () => {
+    const unbalanced: DomainTask[] = [
+      makeTask({ id: 'c1', owner: 'Ana', status: 'Por hacer', startDate: '2026-11-01', dueDate: '2026-11-05' }),
+      makeTask({ id: 'c2', owner: 'Ana', status: 'Bloqueadas', predecessors: ['c1'], startDate: '2026-11-06', dueDate: '2026-11-10' }),
+      makeTask({ id: 'active', owner: 'Ana', status: 'En curso', startDate: '2026-11-01', dueDate: '2026-11-04' }),
+      makeTask({ id: 'free', owner: 'Ana', status: 'Por hacer', startDate: '2026-11-01', dueDate: '2026-11-04' }),
+    ]
+    const move = suggestRebalanceMove(unbalanced, ['Ana', 'Luis'])
+    expect(move).not.toBeNull()
+    expect(move?.taskId).toBe('free')
+    expect(move?.toOwner).toBe('Luis')
+
+    // Fairness guard: Luis already completed 8 days of work, Ana has 6 days pending and 0 completed
+    const fairCase: DomainTask[] = [
+      makeTask({ id: 'done1', owner: 'Luis', status: 'Hechas', startDate: '2026-11-01', dueDate: '2026-11-08' }),
+      makeTask({ id: 'p1', owner: 'Ana', status: 'Por hacer', startDate: '2026-11-01', dueDate: '2026-11-06' }),
+    ]
+    expect(suggestRebalanceMove(fairCase, ['Ana', 'Luis'])).toBeNull()
   })
 })

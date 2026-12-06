@@ -98,9 +98,10 @@ export const apiClient = {
       body: JSON.stringify(input),
     }),
 
-  getProject: async (projectId: string): Promise<ProjectBundle | null> => {
-    const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}`)
-    if (response.status === 404) return null
+  getProject: async (projectId: string, userId?: string): Promise<ProjectBundle | null> => {
+    const query = userId ? `?userId=${encodeURIComponent(userId)}` : ''
+    const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}${query}`)
+    if (response.status === 404 || response.status === 403) return null
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     return (await response.json()) as ProjectBundle
   },

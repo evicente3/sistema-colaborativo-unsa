@@ -46,5 +46,29 @@
     "user_id": "u-diego",
     "role": "member",
     "joined_at": "2026-12-05T00:52:27.545Z"
+  },
+  {
+    "project_id": "proj-8adf3077",
+    "user_id": "u-ana",
+    "role": "coordinator",
+    "joined_at": "2026-12-06T00:16:32.617Z"
+  },
+  {
+    "project_id": "proj-8adf3077",
+    "user_id": "u-diego",
+    "role": "member",
+    "joined_at": "2026-12-06T00:17:49.611Z"
+  },
+  {
+    "project_id": "proj-8adf3077",
+    "user_id": "u-mateo",
+    "role": "member",
+    "joined_at": "2026-12-06T00:18:02.282Z"
+  },
+  {
+    "project_id": "proj-8adf3077",
+    "user_id": "u-lucia",
+    "role": "member",
+    "joined_at": "2026-12-06T00:18:12.905Z"
   }
 ]

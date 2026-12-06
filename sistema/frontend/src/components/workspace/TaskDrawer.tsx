@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { ChevronDown, LockKeyhole, X } from 'lucide-react'
 import {
+  suggestOptimalAssignee,
   validateTaskDates,
   wouldCreateCycle,
   type DomainTask,
@@ -47,8 +48,11 @@ export function TaskDrawer({
   const isEditing = Boolean(task)
   const structureLocked = isClosed || !canEditStructure
   const statusLocked = isClosed || !canEditStatusAndNote
-  const initialOwner =
-    task && task.assignee_id !== null && task.owner && task.owner !== 'Sin asignar' ? task.owner : ''
+  const initialOwner = isEditing
+    ? task && task.assignee_id !== null && task.owner && task.owner !== 'Sin asignar'
+      ? task.owner
+      : ''
+    : '__AUTO__'
 
   const [title, setTitle] = useState(task?.title ?? '')
   const [owner, setOwner] = useState(initialOwner)
@@ -59,6 +63,22 @@ export function TaskDrawer({
   const [predecessors, setPredecessors] = useState<string[]>(task?.predecessors ?? [])
   const [note, setNote] = useState(task?.note ?? '')
   const [error, setError] = useState<string | null>(null)
+
+  const optimalMember = useMemo(
+    () =>
+      suggestOptimalAssignee(
+        {
+          startDate,
+          dueDate,
+          durationDays: Number(durationDays) >= 1 ? Number(durationDays) : 1,
+          predecessors,
+          status,
+        },
+        allTasks,
+        members.map((m) => m.name),
+      ),
+    [startDate, dueDate, durationDays, predecessors, status, allTasks, members],
+  )
 
   const hasUnfinishedPred = predecessors.some(
     (predId) => allTasks.find((candidate) => candidate.id === predId)?.status !== 'Hechas',
@@ -105,7 +125,11 @@ export function TaskDrawer({
       return
     }
 
-    const chosenMember = owner ? members.find((m) => m.name === owner) : undefined
+    const resolvedOwnerName =
+      owner === '__AUTO__' ? optimalMember?.memberName ?? '' : owner
+    const chosenMember = resolvedOwnerName
+      ? members.find((m) => m.name === resolvedOwnerName)
+      : undefined
     const effectiveStatus: TaskStatus = hasUnfinishedPred
       ? 'Bloqueadas'
       : status === 'Bloqueadas'
@@ -165,6 +189,9 @@ export function TaskDrawer({
                 onChange={(event) => setOwner(event.target.value)}
                 disabled={structureLocked}
               >
+                {!isEditing && (
+                  <option value="__AUTO__">Automático (Óptimo)</option>
+                )}
                 <option value="">Sin asignar</option>
                 {members.map((member) => (
                   <option key={member.name} value={member.name}>
@@ -174,6 +201,11 @@ export function TaskDrawer({
               </select>
               <ChevronDown size={14} />
             </div>
+            {owner === '__AUTO__' && optimalMember && (
+              <p className="mt-1 text-xs font-medium text-text-muted">
+                Se asignará automáticamente a <strong>{optimalMember.memberName}</strong> ({optimalMember.load.toFixed(1)} pts pendientes)
+              </p>
+            )}
           </div>
 
           <div className="form-row">

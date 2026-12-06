@@ -13,3 +13,33 @@
 .profile-menu{position:relative;z-index:20}.profile-menu summary{list-style:none;cursor:pointer}.profile-menu summary::-webkit-details-marker{display:none}.profile-trigger{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#5a5f58;font-size:10px;padding:4px 0}.profile-trigger .avatar{width:27px;height:27px}.profile-trigger>svg{color:#969a93}.profile-dropdown{position:absolute;top:calc(100% + 9px);right:0;z-index:30;min-width:168px;padding:6px;background:#fff;border:1px solid #e5e5e0;border-radius:7px;box-shadow:0 10px 26px #2029231a}.profile-dropdown-name{display:block;padding:8px 9px;border-bottom:1px solid #ededE8;color:#747970;font-size:9px}.profile-dropdown a{display:block;padding:9px;border-radius:4px;color:#b42318;font-size:10px;font-weight:550}.profile-dropdown a:hover{background:#fef2f2}.timeline-track{overflow:hidden;border-radius:4px}.key-dot.overdue{background:#b91c1c}@media(max-width:600px){.profile-trigger>span:not(.avatar),.profile-trigger>svg{display:none}.profile-trigger{padding:3px}}
 .google-button{appearance:none;cursor:pointer}.join-code-action{border:1px solid #e2e3dd;background:#fff;color:#565b54;border-radius:6px;padding:8px 11px;font-size:10px;font-weight:550;white-space:nowrap}.join-code-action:hover{border-color:#bfd4ce;color:#0f766e}.joined-tag{margin-left:7px;padding:3px 6px;border-radius:4px;background:#eef7f4;color:#0f766e;font-size:8px;font-weight:600}.project-card-top{display:flex;align-items:center}.project-card-top .project-card-menu{margin-left:auto}.task-card{display:block}.task-card-open{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left}.task-quick-state{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid #f0f0ec;color:#858980;font-size:9px}.task-quick-state select{max-width:125px;border:1px solid #e5e5e0;border-radius:4px;background:#fbfbf9;color:#5b6059;padding:4px 18px 4px 6px;font-size:9px}.dependency-field{border:0;margin:0;padding:0;min-width:0}.dependency-field legend{margin-bottom:8px;font-size:10px;color:#555a53;font-weight:600}.dependency-list{display:flex;flex-direction:column;max-height:174px;overflow:auto;border:1px solid #e1e2dc;border-radius:6px;background:#fff}.dependency-option{display:flex;align-items:center;gap:8px;padding:8px 9px;border-bottom:1px solid #f0f0ec;color:#444943;font-size:10px}.dependency-option:last-child{border-bottom:0}.dependency-option input,.critical-toggle input{accent-color:#0f766e}.dependency-option span{flex:1}.dependency-option small{color:#888c84;font-size:9px}.critical-toggle{display:flex;align-items:center;gap:7px;color:#555a53;font-size:10px}.form-error{margin:0;color:#b42318;font-size:10px;line-height:1.5}.danger-button{margin-right:auto;border:1px solid #f0d0cc;border-radius:6px;background:#fff8f7;color:#b42318;padding:9px 11px;font-size:10px}.danger-button:hover{background:#fef2f2}.readonly-message{display:flex;align-items:center;gap:7px;padding:11px;border:1px solid #e6e6e0;border-radius:6px;background:#f6f6f3;color:#747970;font-size:10px}.profile-dropdown button{display:block;width:100%;padding:9px;border:0;border-radius:4px;background:transparent;color:#b42318;text-align:left;font-size:10px;font-weight:550}.profile-dropdown button:hover{background:#fef2f2}.project-toast{position:fixed;right:24px;bottom:22px;z-index:20;padding:12px 16px;border:1px solid #cce4db;border-radius:7px;background:#f1faf6;color:#18634e;font-size:11px;box-shadow:0 8px 22px #20292312}.impact-banner{display:flex;width:90%;max-width:1278px;box-sizing:border-box;margin-left:auto;margin-right:auto;flex-wrap:wrap;gap:8px}.impact-banner>span:nth-child(2){min-width:0;flex:1 1 320px}.banner-detail{white-space:normal}.banner-link{flex:0 0 auto;margin-left:auto}.mobile-nav{display:none}@media(max-width:900px){.mobile-nav{position:fixed;top:62px;right:12px;left:12px;z-index:40;display:flex;flex-direction:column;gap:2px;padding:12px;border:1px solid #e5e5e0;border-radius:9px;background:#fff;box-shadow:0 12px 32px #1d2c2618}.mobile-nav>span{padding:6px 9px;color:#8a8d86;font-size:8px;font-weight:650;letter-spacing:1px}.mobile-nav button{padding:10px 9px;border:0;border-radius:5px;background:transparent;color:#454b45;text-align:left;font-size:11px}.mobile-nav button:hover{background:#f4f5f1;color:#0f766e}.mobile-nav button:disabled{color:#9da098;cursor:not-allowed}}
 
+
+/* Desktop-scale typography and unified border-radius polish */
+body { font-size: 14px; }
+.quiet-action, .close-project, .crumbs { font-size: 13px; }
+.primary-button, .secondary-button { border-radius: 6px; font-size: 13px; padding: 9px 14px; }
+.board-column { border-radius: 8px; }
+.column-heading h2 { font-size: 13px; }
+.column-count { font-size: 11px; min-width: 20px; height: 20px; }
+.task-card { border-radius: 8px; padding: 13px 12px 11px; }
+.task-title { font-size: 13px; line-height: 1.45; }
+.task-meta, .owner, .task-date, .blocked-reason, .task-quick-state, .task-quick-state select { font-size: 11.5px; }
+.critical-tag, .task-status { font-size: 11px; border-radius: 5px; }
+.project-card { border-radius: 8px; }
+.project-card h2 { font-size: 16px; }
+.project-card-description, .project-open-link { font-size: 13px; }
+.project-card-meta, .project-progress-label, .project-state, .project-alert { font-size: 11.5px; }
+.projects-summary { font-size: 12px; }
+.project-search input, .project-filter select { font-size: 12.5px; }
+.alert-card { border-radius: 8px; }
+.alert-card h3 { font-size: 14px; }
+.alert-card p, .subpage-head p, .timeline-top p { font-size: 13px; }
+.semantic-pill, .alert-time, .alerts-total, .readonly-badge, .text-link { font-size: 11.5px; }
+.field label, .field-label, .dependency-field legend { font-size: 12px; }
+.field input, .field select, .field textarea { border-radius: 6px; font-size: 13px; }
+.login-story h1 { font-size: 32px; letter-spacing: -1px; }
+.login-story > p { font-size: 15px; line-height: 1.65; }
+.login-card { border-radius: 8px; }
+.login-card h2 { font-size: 22px; }
+.login-card-copy, .google-button { font-size: 13px; }
+.login-demo, .login-privacy, .login-footer { font-size: 11.5px; }
