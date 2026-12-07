@@ -72,11 +72,11 @@
 \maketitle
 
 \begin{abstract}
-La coordinación de trabajos grupales mediante aplicaciones de mensajería instantánea genera dispersión de información, confusión de responsabilidades y retrasos en las entregas. Este artículo propone una aplicación web gratuita de uso general para gestionar tareas colaborativas, controlar dependencias entre actividades y emitir alertas tempranas ante demoras que impactan al equipo. El desarrollo siguió el modelo de prototipado incremental organizado en dos fases: la primera dedicada al análisis de requisitos, el modelamiento funcional de quince actividades y el diseño modular con un grafo acíclico dirigido; y la segunda enfocada en la implementación guiada por especificaciones y la verificación automatizada. Se construyó un prototipo web desacoplado con interfaz en React y TypeScript que incluye tablero Kanban, vista temporal de solo lectura, módulo aislado de lógica de dominio para detección de ciclos, bloqueo automático, ruta crítica y asignación equitativa de carga, y un servidor local en Node.js con almacenamiento en archivos de texto estructurado. Las pruebas automatizadas ejecutadas sobre el prototipo aprobaron 34 casos de prueba unitarios y de interfaz distribuidos en 8 suites de verificación, comprobando el funcionamiento estable del tablero, la vista temporal, las alertas de retraso y la navegación por roles.
+La coordinación de trabajos grupales mediante aplicaciones de mensajería instantánea genera dispersión de información, confusión de responsabilidades y retrasos en las entregas. Este artículo propone una aplicación web gratuita de uso general para gestionar tareas colaborativas, controlar dependencias entre actividades y emitir alertas tempranas ante demoras que impactan al equipo. El desarrollo siguió el modelo de prototipado incremental organizado en dos fases: la primera dedicada al análisis de requisitos, el modelamiento funcional de quince actividades y el diseño modular con un grafo acíclico dirigido; y la segunda enfocada en la implementación guiada por especificaciones y la verificación automatizada. Se construyó un prototipo web desacoplado con interfaz en React y TypeScript que incluye tablero Kanban, vista temporal de solo lectura, módulo aislado de lógica de dominio para detección de ciclos, bloqueo automático, ruta crítica y delegación automática de responsables y fechas mediante una variante de la heurística HLFET, y un servidor local en Node.js con almacenamiento en archivos de texto estructurado. Las pruebas automatizadas ejecutadas sobre el prototipo aprobaron 34 casos de prueba unitarios y de interfaz distribuidos en 8 suites de verificación, comprobando el funcionamiento estable del tablero, la vista temporal, las alertas de retraso y la navegación por roles.
 \end{abstract}
 
 \begin{IEEEkeywords}
-aprendizaje colaborativo, diagrama de Gantt, estructuras de datos, prototipo web, seguimiento de tareas, tableros Kanban.
+trabajo colaborativo, delegación automática de tareas, diagrama de Gantt, estructuras de datos, prototipo web, seguimiento de tareas, tableros Kanban.
 \end{IEEEkeywords}
 
 \section{Introducción}\label{sec:intro}
@@ -94,17 +94,17 @@ El proyecto es necesario porque ofrece un espacio centralizado y simple donde ca
 
 \textbf{Responsabilidad social.} La herramienta promueve la transparencia y la equidad en el reparto de la carga de trabajo, reduce conflictos derivados de mensajes confusos \cite{vilches2019limitaciones} e incertidumbre sobre prioridades \cite{hussein2021addressing}, y fortalece competencias de responsabilidad compartida. Su uso no depende de conocimientos técnicos ni de costos, por lo que puede beneficiar a grupos con recursos limitados.
 
-\textbf{Innovación.} La propuesta integra el tablero Kanban \cite{ahmad2018kanban} con la precedencia entre tareas y la lógica de ruta crítica \cite{kelley1959cpm, wilson2003gantt}: una tarea cuyas predecesoras no han terminado se marca como bloqueada, y las alertas de retraso se calculan según su impacto sobre las tareas que dependen de ella. Todo ello en una aplicación web de configuración inicial simple (cuenta local, código de invitación y roles), diseñada y adaptable para pantallas de escritorio.
+\textbf{Innovación.} La propuesta integra el tablero Kanban \cite{ahmad2018kanban} con la precedencia entre tareas y la lógica de ruta crítica \cite{kelley1959cpm, wilson2003gantt}: una tarea cuyas predecesoras no han terminado se marca como bloqueada, y las alertas de retraso se calculan según el número de tareas abiertas que dependen directamente de ella. Todo ello en una aplicación web de configuración inicial simple (cuenta local, código de invitación y roles), diseñada y adaptable para pantallas de escritorio. Además, el coordinador puede delegar automáticamente responsables y fechas mediante una variante de HLFET que, entre las tareas listas, prioriza la que puede iniciar más temprano y desempata por nivel estático.
 
 \subsection{Objetivos}
-\textbf{Objetivo general.} Desarrollar un prototipo de aplicación web de uso general, adaptable a pantallas de escritorio, para la gestión y el seguimiento del trabajo colaborativo, que combine un tablero Kanban con dependencias entre tareas y alertas de retraso, a fin de mitigar retrasos y confusión de responsabilidades en grupos de personas.
+\textbf{Objetivo general.} Desarrollar, entre octubre y el 7 de diciembre de 2026, un prototipo funcional de aplicación web de uso general, adaptable a pantallas de escritorio, para la gestión y el seguimiento del trabajo colaborativo, que combine un tablero Kanban con dependencias entre tareas, alertas de retraso y delegación automática de responsables, a fin de mitigar retrasos y confusión de responsabilidades en grupos de personas.
 
 \textbf{Objetivos específicos.}
 \begin{itemize}
-    \item \textbf{OE1.} Analizar los requisitos funcionales del trabajo colaborativo y elaborar su modelo funcional (casos de uso, flujo de actividades, modelo de datos y reglas de bloqueo y alertas) durante la Fase~I.
-    \item \textbf{OE2.} Diseñar la arquitectura del sistema (React con TypeScript y servidor local en Node.js con persistencia JSON) y el módulo de lógica de dominio que calcula el estado de las tareas y las alertas durante la Fase~I.
-    \item \textbf{OE3.} Implementar, durante la Fase~II, un prototipo funcional con el alcance delimitado en la Sección~\ref{sec:alcance}.
-    \item \textbf{OE4.} Evaluar el funcionamiento del prototipo mediante pruebas unitarias y de interfaz automatizadas.
+    \item \textbf{OE1.} Analizar, hasta el 26 de noviembre de 2026 (Fase~I), los requisitos del trabajo colaborativo y elaborar su modelo funcional, obteniendo ocho requisitos priorizados (seis funcionales y dos no funcionales), un flujo de 15 actividades, el modelo de datos y las reglas de bloqueo y alertas.
+    \item \textbf{OE2.} Diseñar, hasta el 26 de noviembre de 2026 (Fase~I), la arquitectura del sistema en tres capas (React con TypeScript, lógica de dominio pura y servidor local en Node.js con persistencia JSON), incluyendo el módulo que calcula el estado de las tareas, las alertas y la delegación automática.
+    \item \textbf{OE3.} Implementar, entre el 27 de noviembre y el 3 de diciembre de 2026 (Fase~II), un prototipo funcional con el alcance delimitado en la Sección~\ref{sec:alcance}.
+    \item \textbf{OE4.} Verificar, el 4 y 5 de diciembre de 2026, el funcionamiento del prototipo mediante pruebas unitarias y de interfaz automatizadas, con el criterio de que todos los casos de prueba definidos resulten aprobados.
 \end{itemize}
 
 \subsection{Alcance y limitaciones}
@@ -117,6 +117,7 @@ El proyecto es necesario porque ofrece un espacio centralizado y simple donde ca
     \item alertas de retraso calculadas al ingresar y mostradas dentro de la aplicación;
     \item notas de estado al solicitar apoyo o modificar un plazo;
     \item una vista temporal de solo lectura (cronograma tipo Gantt) para las tareas con precedencia.
+    \item delegación automática de responsables y fechas, ejecutada solo por el coordinador a partir de la duración estimada de cada tarea;
 \end{itemize}
 
 Quedan fuera del alcance: mensajería o comentarios libres, archivos adjuntos, notificaciones externas o programadas, videoconferencia, integración con plataformas de mensajería, aplicación móvil nativa y funciones específicas de un dominio profesional particular.
@@ -152,10 +153,10 @@ El artículo se organiza de la siguiente manera: la Sección~\ref{sec:estado_art
 \subsection{Marco conceptual}
 La coordinación efectiva de proyectos colaborativos exige definir roles, dependencias y plazos compartidos en la planificación inicial \cite{hussein2021addressing}. Para estructurar el flujo operativo se emplean \textbf{tableros Kanban}, que organizan visualmente el estado de las tareas por columnas \cite{ahmad2018kanban}, junto con \textbf{diagramas de Gantt}, que proyectan la duración y secuencia temporal de cada actividad sobre un eje cronológico \cite{wilson2003gantt}.
 
-Cuando existen relaciones de precedencia, la planificación se apoya en el \textbf{método de la ruta crítica (CPM)}, el cual identifica la secuencia de actividades sin holgura cuya demora retrasa la entrega total del proyecto \cite{kelley1959cpm}. Estas dependencias se modelan formalmente como un \textbf{grafo acíclico dirigido (DAG)}, estructura en la que cada vértice representa una tarea y cada arista una precedencia sin ciclos, sobre la cual se aplica el ordenamiento topológico \cite{kahn1962topological}. Sobre dicho grafo, la técnica de \textit{\textbf{List Scheduling}} asigna tareas ordenadas por prioridad a los integrantes disponibles conforme se liberan recursos \cite{kwok1999static}, mientras que el algoritmo \textbf{HLFET} (\textit{Highest Level First with Estimated Times}) prioriza aquellas tareas con mayor nivel estático (\textit{b-level}) \cite{adam1974comparison, kwok1999static}. Finalmente, para evaluar la facilidad de uso percibida de los prototipos resultantes se adopta el cuestionario estandarizado \textbf{System Usability Scale (SUS)} \cite{brooke1996sus}.
+Cuando existen relaciones de precedencia, la planificación se apoya en el \textbf{método de la ruta crítica (CPM)}, el cual identifica la secuencia de actividades sin holgura cuya demora retrasa la entrega total del proyecto \cite{kelley1959cpm}. Estas dependencias se modelan formalmente como un \textbf{grafo acíclico dirigido (DAG)}, estructura en la que cada vértice representa una tarea y cada arista una precedencia sin ciclos, sobre la cual se aplica el ordenamiento topológico \cite{kahn1962topological}. Sobre dicho grafo, la técnica de \textit{\textbf{List Scheduling}} asigna tareas ordenadas por prioridad a los integrantes disponibles conforme se liberan recursos \cite{kwok1999static}, mientras que el algoritmo \textbf{HLFET} (\textit{Highest Level First with Estimated Times}) prioriza aquellas tareas con mayor nivel estático (\textit{b-level}) \cite{adam1974comparison, kwok1999static}.Por su parte, el algoritmo \textit{Earliest Task First} (ETF) selecciona el par tarea--procesador que puede iniciar más temprano \cite{hwang1989etf}.Finalmente, para evaluar la facilidad de uso percibida de los prototipos resultantes se adopta el cuestionario estandarizado \textbf{System Usability Scale (SUS)} \cite{brooke1996sus}.
 
 \subsection{Trabajos relacionados}
-Se seleccionaron estudios de 2021 en adelante sobre coordinación en trabajos grupales y sistemas web de gestión de tareas, y se consultó la documentación oficial de cada herramienta comercial (consultada el 5 de diciembre de 2026). Hussein \cite{hussein2021addressing} y Sobaih et al. \cite{sobaih2021responses} aportan diagnóstico del problema; Akram et al. \cite{akram2024gams} y Nurzi y Ab Wahab \cite{nurzi2022task} proponen sistemas; Trello, Planner, Asana y Jira son herramientas comerciales vigentes:
+Se priorizaron estudios recientes (principalmente desde 2021) sobre coordinación en trabajos grupales y sistemas web de gestión de tareas, complementados con trabajos clásicos para los fundamentos teóricos, y se consultó la documentación oficial de cada herramienta comercial (consultada el 5 de diciembre de 2026). Hussein \cite{hussein2021addressing} y Sobaih et al. \cite{sobaih2021responses} aportan diagnóstico del problema; Akram et al. \cite{akram2024gams} y Nurzi y Ab Wahab \cite{nurzi2022task} proponen sistemas; Trello, Planner, Asana y Jira son herramientas comerciales vigentes:
 \begin{itemize}
     \item \textbf{Hussein (2021)} \cite{hussein2021addressing} analizó 67 informes de grupos en un curso de máster en gestión de proyectos, identificando como causas principales los horarios incompatibles, los conflictos de prioridad y la incertidumbre; recomienda combinar estructura con flexibilidad y una cultura de apertura.
     \item \textbf{Sobaih et al. (2021)} \cite{sobaih2021responses} encuestaron a 387 estudiantes de turismo y hotelería en universidades públicas de Egipto durante la COVID-19; Microsoft Teams mostró menor apoyo percibido y participación, mientras que las redes sociales presentaron peor evaluación y retroalimentación, recomendando combinar herramientas.
@@ -211,13 +212,13 @@ Planner \cite{microsoft_planner_docs} & Suite Microsoft 365 & Tableros, Gantt y 
 Asana \cite{asana_help_docs} & Gestión colaborativa & Lista, tablero, calendario y Timeline & Gratis solo para 2 usuarios \\
 Jira \cite{atlassian_jira_docs} & Gestión ágil & Tableros y línea de tiempo & Timeline gratis hasta 10 usuarios; orientado a software \\
 \midrule
-\textbf{Propuesta} & \textbf{Web (React + Node.js / JSON)} & \textbf{Configuración inicial simple, dependencias con bloqueo, ruta crítica, alertas y asignación asistida} & \textbf{---} \\
+\textbf{Propuesta} & \textbf{Web (React + Node.js / JSON)} & \textbf{Configuración inicial simple, dependencias con bloqueo, ruta crítica, alertas y delegación automática (variante de HLFET)} & \textbf{---} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Brecha identificada y aporte de la propuesta}
-De la Tabla~\ref{tab:comparativa} se desprende que las alternativas actuales presentan una brecha para grupos generales y equipos académicos: aunque Jira Free ofrece línea de tiempo para hasta 10 usuarios, está orientado al desarrollo de software, mientras que Trello, Planner y Asana restringen la vista temporal, la creación de dependencias o el número de usuarios en sus planes gratuitos; por su parte, los prototipos académicos revisados no describen flujo Kanban y dependencias (GAMS) o carecen de precedencias, ruta crítica y alertas (Nurzi y Ab Wahab). La brecha radica en la combinación integrada de estas capacidades para grupos generales. Nuestra propuesta aporta un entorno gratuito y de configuración inicial simple (cuenta local, código de invitación y roles) que integra: (i) \textbf{dependencias con bloqueo automático} en un DAG sin ciclos; (ii) cálculo de \textbf{ruta crítica}; (iii) \textbf{alertas por impacto en tareas dependientes}; y (iv) \textbf{asignación asistida} mediante \textit{List Scheduling} y HLFET.
+De la Tabla~\ref{tab:comparativa} se desprende que las alternativas actuales presentan una brecha para grupos generales y equipos académicos: aunque Jira Free ofrece línea de tiempo para hasta 10 usuarios, está orientado al desarrollo de software, mientras que Trello, Planner y Asana restringen la vista temporal, la creación de dependencias o el número de usuarios en sus planes gratuitos; por su parte, los prototipos académicos revisados no describen flujo Kanban y dependencias (GAMS) o carecen de precedencias, ruta crítica y alertas (Nurzi y Ab Wahab). La brecha radica en la combinación integrada de estas capacidades para grupos generales. Nuestra propuesta aporta un entorno gratuito y de configuración inicial simple (cuenta local, código de invitación y roles) que integra: (i) \textbf{dependencias con bloqueo automático} en un DAG sin ciclos; (ii) cálculo de \textbf{ruta crítica}; (iii) \textbf{alertas por impacto en tareas dependientes}; y (iv) \textbf{delegación automática de responsables y fechas} mediante una variante de HLFET.
 
 \section{Metodología}\label{sec:metodologia}
 \subsection{Enfoque metodológico}
@@ -325,7 +326,7 @@ El prototipo implementa por completo las actividades 2, 3 y 5--13, y ofrece sopo
 \label{fig:modelo_funcional}
 \end{figure}
 
-\textbf{Reglas principales.} El coordinador (\texttt{coordinator}) gestiona tareas, \texttt{durationDays}, dependencias, fechas y delegación HLFET; cada integrante (\texttt{member}) actualiza estado y notas de sus tareas. No se permiten ciclos en las dependencias y toda tarea con predecesoras inconclusas pasa a \textit{Bloqueadas}. La delegación HLFET ordena las tareas activas por nivel estático (\textit{b-level}) preservando las \textit{Hechas}. Como \textbf{decisiones de diseño propias del equipo} (adaptadas de \textit{List Scheduling} \cite{kwok1999static} y HLFET \cite{adam1974comparison}, y no parámetros empíricos de dichas fuentes), la sugerencia de responsable pondera $w_j = d_j \cdot \alpha_j \cdot \beta_j$ con $\beta_j = 1.25$ en ruta crítica, y el aviso opcional de desbalance se emite solo cuando $\Delta_{\text{activo}} > 3.0$ o $> 35\%$ del promedio y la reasignación no invierte el esfuerzo total acumulado entre emisor y receptor.
+\textbf{Reglas principales.} El coordinador (\texttt{coordinator}) gestiona tareas, \texttt{durationDays}, dependencias, fechas y delegación HLFET; cada integrante (\texttt{member}) actualiza estado y notas de sus tareas. No se permiten ciclos en las dependencias y toda tarea con predecesoras inconclusas pasa a \textit{Bloqueadas}. La delegación automática aplica una variante de HLFET: entre las tareas listas elige la que puede iniciar más temprano, desempata por mayor nivel estático (\textit{b-level}) y preserva las tareas \textit{Hechas} (Sección~\ref{sec:delegacion}). Como \textbf{decisiones de diseño propias del equipo} (adaptadas de \textit{List Scheduling} \cite{kwok1999static} y HLFET \cite{adam1974comparison}, y no parámetros empíricos de dichas fuentes), el sistema distingue tres mecanismos de asignación. (i) La \textbf{delegación global} (Sección~\ref{sec:delegacion}) calcula responsables y fechas de todas las tareas activas a partir de sus duraciones. (ii) La \textbf{sugerencia de responsable}, al crear una tarea, aproxima la disponibilidad de cada integrante con su carga pendiente ponderada y propone a quien terminaría antes la nueva tarea; el esfuerzo de una tarea es $w_j=d_j\cdot\alpha_j\cdot\beta_j$, con $\alpha_j=0$ si está \textit{Hecha}, $0.5$ si está \textit{En curso} y $1$ en otro caso, y $\beta_j=1.25$ si pertenece a la ruta crítica y $1$ en otro caso. (iii) El \textbf{aviso opcional de desbalance} se emite cuando la diferencia $\Delta_{\text{activo}}$ entre la mayor y la menor carga pendiente ponderada supera $3.0$ o el 35\% del promedio; propone mover una tarea \textit{Por hacer} fuera de la ruta crítica, del integrante más cargado al menos cargado, solo si reduce $\Delta_{\text{activo}}$ y el esfuerzo total acumulado (pendiente más completado) del receptor no supera el del emisor.
 
 \subsection{Diseño de la solución}
 La arquitectura sigue el principio de descomposición modular de Parnas \cite{parnas1972criteria} en tres capas desacopladas (Fig.~\ref{fig:arquitectura_modulos}): (1) \textbf{Presentación} en React y TypeScript (\texttt{LoginPage}, \texttt{DashboardPage}, \texttt{ProjectPage}); (2) \textbf{Lógica de dominio} pura en TypeScript (\texttt{domain/tasks.ts} y \texttt{domain/hlfet.ts}) sin dependencias de red ni del DOM; y (3) \textbf{Persistencia local} en Node.js (\texttt{sistema/server/index.mjs}) sobre cinco tablas JSON normalizadas.
@@ -350,7 +351,7 @@ La arquitectura sigue el principio de descomposición modular de Parnas \cite{pa
 \label{fig:arquitectura_modulos}
 \end{figure}
 
-\par\medskip\noindent\refstepcounter{algoritmo}\label{alg:aciclicidad}\textbf{Algoritmo~\thealgoritmo.} \textit{Detección de ciclos en el grafo de dependencias.}
+\par\medskip\noindent\begin{minipage}{\columnwidth}\refstepcounter{algoritmo}\label{alg:aciclicidad}\textbf{Algoritmo~\thealgoritmo.} \textit{Detección de ciclos en el grafo de dependencias.}
 \begin{algorithmic}[1]
 \REQUIRE $tasks$, $taskId$, $candidatePredecessors$
 \IF{$taskId \in candidatePredecessors$}
@@ -363,7 +364,67 @@ La arquitectura sigue el principio de descomposición modular de Parnas \cite{pa
     \ENDIF
 \ENDFOR
 \RETURN \FALSE
+\end{algorithmic}\end{minipage}\par\medskip
+
+\subsection{Delegación automática de responsables y fechas}\label{sec:delegacion}
+Asignar tareas con precedencia a integrantes que trabajan una tarea a la vez, minimizando la duración total del proyecto (\textit{makespan}), es un problema NP-difícil en general \cite{kwok1999static}, por lo que el prototipo emplea una heurística de planificación por listas. Sean $T_a$ las tareas activas (todas las que no están en estado \textit{Hechas}), $m$ el número de integrantes y $d_j\ge 1$ la duración estimada de la tarea $j$ (\texttt{durationDays}; si no se define, se infiere de sus fechas o vale 1). Los días se cuentan desde la fecha base $t_0$ (día 0). Las tareas \textit{Hechas} conservan su responsable y sus fechas y se tratan como predecesoras ya concluidas.
+
+\textbf{Nivel estático.} Sobre el subgrafo de tareas activas, el nivel estático de una tarea es la duración del camino más largo hasta una tarea final:
+\begin{equation}
+b(j)=d_j+\max_{k\in\mathrm{suc}_a(j)} b(k),
+\end{equation}
+con $b(j)=d_j$ si $j$ no tiene sucesoras activas.
+
+\textbf{Criterio de selección.} Una tarea está \textit{lista} cuando todas sus predecesoras activas ya fueron planificadas. Sea $\mathrm{free}(i)$ el primer día libre del integrante $i$ (inicialmente 0) y $\mathrm{end}(p)$ el día de término de una tarea ya planificada $p$. Para cada tarea lista $j$ e integrante $i$, el inicio posible es
+\begin{equation}
+s(j,i)=\max\Big(\max_{p\in\mathrm{pred}_a(j)}\mathrm{end}(p),\ \mathrm{free}(i)\Big).
+\end{equation}
+En cada iteración se elige el par $(j,i)$ con menor $s(j,i)$. Los empates se resuelven así: (1) mayor $b(j)$; (2) orden de creación de la tarea; y, entre integrantes con igual $s$, (3) el que está libre desde antes (menor $\mathrm{free}(i)$) y, si persiste el empate, el primero registrado. La tarea elegida ocupa los días $[s,\,s+d_j)$: su fecha de inicio es $t_0+s$, su fecha límite es $t_0+s+d_j-1$ (cuenta inclusiva) y $\mathrm{free}(i)\leftarrow s+d_j$.
+
+\textbf{Relación con HLFET y ETF.} HLFET clásico \cite{adam1974comparison,kwok1999static} toma la tarea lista de mayor nivel estático y la ubica en el procesador donde puede iniciar primero. ETF \cite{hwang1989etf} selecciona el par tarea--procesador de menor inicio, y fue formulado considerando tiempos de comunicación entre procesadores, que aquí no existen. El prototipo combina ambos: el criterio principal es el inicio más temprano (como en ETF) y el nivel estático de HLFET actúa como desempate. Por ello se presenta como una \textit{variante de HLFET} y no como HLFET clásico. No se afirma optimalidad del cronograma obtenido.
+
+\par\medskip\noindent\refstepcounter{algoritmo}\label{alg:delegacion}\textbf{Algoritmo~\thealgoritmo.} \textit{Delegación automática (variante de HLFET).}
+\begin{algorithmic}[1]
+\REQUIRE $T_a$, integrantes $1,\dots,m$, fecha base $t_0$
+\STATE Verificar $m\ge 1$ y que no existan ciclos
+\STATE Calcular $b(j)$ en orden topológico inverso; $\mathrm{free}(i)\leftarrow 0$
+\STATE $R\leftarrow$ tareas de $T_a$ sin predecesoras activas
+\WHILE{$R\neq\emptyset$}
+    \FORALL{$j\in R$}
+        \STATE $i_j\leftarrow\arg\min_i s(j,i)$ (empate: menor $\mathrm{free}(i)$)
+    \ENDFOR
+    \STATE $j^*\leftarrow$ tarea de $R$ con menor $s(j,i_j)$ (empate: mayor $b(j)$, luego orden de creación)
+    \STATE Asignar $j^*$ a $i^*$ en $[s,\,s+d_{j^*})$; $\mathrm{free}(i^*)\leftarrow s+d_{j^*}$
+    \STATE Retirar $j^*$ de $R$ y agregar sus sucesoras con todas las predecesoras planificadas
+\ENDWHILE
+\RETURN asignaciones y fechas
 \end{algorithmic}\par\medskip
+
+\textbf{Complejidad.} Tras la validación de ciclos, el bucle principal ejecuta $n=|T_a|$ iteraciones; en cada una evalúa las tareas listas contra $m$ integrantes, con costo $O(n^2m+nE)$, siendo $E$ el número de precedencias. La validación de ciclos, que repite la búsqueda en profundidad por cada predecesora candidata, es $O(E(n+E))$. En grafos de proyectos típicos, con $E=O(n)$, el total es $O(n^2m)$.
+
+\textbf{Ejemplo.} Sean cuatro tareas y dos integrantes, Ana y Diego: $A$ (4 días), $B$ (4 días, depende de $A$), $C$ (5 días, depende de $A$) y $D$ (3 días, independiente). Los niveles son $b(A)=9$, $b(C)=5$, $b(B)=4$ y $b(D)=3$. La Tabla~\ref{tab:traza_hlfet} resume la ejecución: $D$ se adelanta a $B$ y $C$ porque puede iniciar en el día 0, mientras que estas deben esperar a $A$; el resultado es un \textit{makespan} de 9 días con 8 días de trabajo para cada integrante. Con HLFET clásico (sin inserción en huecos), $C$ ($b=5$) se ubica antes que $D$ ($b=3$), $D$ queda al final y el \textit{makespan} es de 11 días.
+
+\begin{table}[htbp]
+\caption{Traza de la delegación automática (ejemplo; intervalos $[s,\,s+d)$)}
+\label{tab:traza_hlfet}
+\centering
+\footnotesize
+\begin{tabular}{p{0.5cm}p{1.5cm}p{2.1cm}p{2.9cm}}
+\toprule
+\textbf{Iter.} & \textbf{Listas} & \textbf{Inicio posible} & \textbf{Decisión} \\
+\midrule
+1 & $\{A,D\}$ & $A{:}0$ ($b{=}9$); $D{:}0$ ($b{=}3$) & $A\to$ Ana $[0,4)$ (mayor $b$) \\
+2 & $\{B,C,D\}$ & $B,C{:}4$; $D{:}0$ & $D\to$ Diego $[0,3)$ (menor inicio) \\
+3 & $\{B,C\}$ & $B,C{:}4$ ($b{=}4,5$) & $C\to$ Diego $[4,9)$ (mayor $b$; Diego libre desde 3) \\
+4 & $\{B\}$ & $B{:}4$ con Ana & $B\to$ Ana $[4,8)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% --- OPCIONAL: pegar SOLO si agregan el script de simulacion al repositorio ---
+%% \textbf{Comparación exploratoria.} En una simulación con 20\,000 grafos aleatorios (4 a 9 tareas, 2 o 3 integrantes, duraciones de 1 a 6 días), la variante obtuvo menor \textit{makespan} que HLFET clásico en 19.0\,\% de los casos, igual en 80.8\,\% y mayor en 0.2\,\%. Por tanto, no se afirma que sea siempre mejor, sino que evita tiempos ociosos cuando existen tareas independientes.
+
+\textbf{Supuestos.} El cálculo usa días calendario consecutivos (sin fines de semana ni feriados), integrantes con la misma capacidad que ejecutan una tarea a la vez, y no considera habilidades ni preferencias. Al replanificar, las tareas \textit{En curso} se reprograman desde $t_0$ sin descontar su avance previo.
 
 \section{Desarrollo del Prototipo}\label{sec:desarrollo}
 \subsection{Tecnologías y herramientas}
@@ -407,14 +468,14 @@ const reaches = (s: string, target: string,
 \end{verbatim}
 }
 
-La Fig.~\ref{fig:interfaz_prototipo} muestra las vistas principales implementadas en el prototipo: el panel de proyectos, las alertas calculadas por impacto y desbalance, y el cronograma de solo lectura.
+La Fig.~\ref{fig:interfaz_prototipo} muestra el tablero Kanban con el aviso de confirmación de la delegación automática, las alertas calculadas por impacto y desbalance, y el cronograma de solo lectura. La etiqueta ``HLFET'' de la alerta de desbalance es nominal de la interfaz: ese aviso usa los pesos $w_j$ y no la delegación global.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\columnwidth]{fig4_proyectos.png}\\[4pt]
+\includegraphics[width=0.95\columnwidth]{fig4_delegacion.png}\\[4pt]
 \includegraphics[width=0.95\columnwidth]{fig4_alertas.png}\\[4pt]
 \includegraphics[width=0.95\columnwidth]{fig4_cronograma.png}
-\caption{Vistas del prototipo: panel de proyectos (arriba), alertas por impacto y desbalance (centro) y cronograma de solo lectura (abajo).}
+\caption{Vistas del prototipo: tablero Kanban con confirmación de la delegación automática (arriba), alertas por impacto y desbalance (centro) y cronograma de solo lectura (abajo).}
 \label{fig:interfaz_prototipo}
 \end{figure}
 
@@ -434,7 +495,7 @@ Siguiendo buenas prácticas de verificación unitaria \cite{runeson2006unit}, se
 \textbf{Caso / Suite} & \textbf{Entrada / acción} & \textbf{Resultado esperado} & \textbf{Resultado obtenido} \\
 \midrule
 CP01 (RF03, RF05) & Tareas con ciclos, fechas, ruta crítica y alertas (\texttt{tasks.\allowbreak test.ts}, 7 casos) & Bloqueo automático, rechazo de ciclos, ruta crítica y alertas consistentes & Conforme (7/7) \\
-CP02 (RF05) & Delegación global sobre DAG con tareas hechas y activas (\texttt{hlfet.\allowbreak test.ts}, 4 casos) & Asignación por nivel estático preservando tareas \textit{Hechas} & Conforme (4/4) \\
+CP02 (RF05) & Delegación global sobre DAG con tareas hechas y activas (\texttt{hlfet.\allowbreak test.ts}, 4 casos) & Selección por menor inicio con desempate por nivel estático, preservando tareas \textit{Hechas} & Conforme (4/4) \\
 CP03 (RF01) & Acceso, redirección y creación/unión (\texttt{App}, \texttt{Login}, \texttt{Dashboard}, \texttt{AppLayout}, \texttt{Modal}, 13 casos) & Guardia de sesión, mensajes de validación y carga de proyectos & Conforme (13/13) \\
 CP04 (RF01--06) & Flujo del espacio de trabajo (\texttt{ProjectPage.\allowbreak test.tsx}, 10 casos) & Renderizado de Kanban, miembros, tareas y acciones por rol & Conforme (10/10) \\
 \bottomrule
@@ -447,7 +508,7 @@ La ejecución completa de la suite automatizada en Vitest v2.1.9 aprobó las \te
 \textbf{Evaluación de usabilidad prevista.} Se dejó diseñado un protocolo basado en el cuestionario \textit{System Usability Scale} (SUS) \cite{brooke1996sus} de 10 ítems en escala Likert de 1 a 5 (restando 1 a los ítems impares, restando el valor de 5 a los pares y multiplicando la suma por $2.5$), tomando como referencia el promedio empírico de $68$ puntos \cite{sauro2016quantifying} y su escala adjetiva asociada \cite{bangor2008sus}. Su aplicación con usuarios queda planteada como trabajo futuro.
 
 \section{Discusión}\label{sec:discusion}
-Frente a las soluciones de la Tabla~\ref{tab:comparativa}, el prototipo ofrece ventajas en cuatro aspectos: (i) ofrece vista Kanban, línea de tiempo, ruta crítica y dependencias sin costo de suscripción, a diferencia de Trello Premium/Enterprise \cite{atlassian_trello_docs}, Planner Plan~1 (Timeline y creación de dependencias) y Plan~3 (ruta crítica y líneas base) \cite{microsoft_planner_docs}, o Asana Starter (limitado a 2 usuarios en el plan gratuito) \cite{asana_help_docs}; (ii) propone una configuración inicial simple (cuenta local, código de invitación y roles) para grupos generales frente a herramientas orientadas a software como Jira \cite{atlassian_jira_docs}; (iii) incorpora flujo Kanban, control de dependencias, ruta crítica y alertas, que GAMS \cite{akram2024gams} y Nurzi y Ab Wahab \cite{nurzi2022task} no describen; y (iv) automatiza el bloqueo por precedencia, las alertas por impacto y la asignación asistida. En contraste, \textbf{no es mejor} que las herramientas comerciales en sincronización en la nube multiusuario, autenticación criptográfica, portafolios multiproyecto ni aplicaciones móviles nativas, limitaciones derivadas del uso de un servidor local con archivos JSON. Asimismo, siguiendo la advertencia de Hussein \cite{hussein2021addressing}, muchos problemas de equipo obedecen a no comprender los puntos de vista ajenos y no solo a la falta de estructura, por lo que la herramienta apoya la coordinación sin sustituir la comunicación del grupo.
+Frente a las soluciones de la Tabla~\ref{tab:comparativa}, el prototipo ofrece ventajas en cuatro aspectos: (i) ofrece vista Kanban, línea de tiempo, ruta crítica y dependencias sin costo de suscripción, a diferencia de Trello Premium/Enterprise \cite{atlassian_trello_docs}, Planner Plan~1 (Timeline y creación de dependencias) y Plan~3 (ruta crítica y líneas base) \cite{microsoft_planner_docs}, o Asana Starter (limitado a 2 usuarios en el plan gratuito) \cite{asana_help_docs}; (ii) propone una configuración inicial simple (cuenta local, código de invitación y roles) para grupos generales frente a herramientas orientadas a software como Jira \cite{atlassian_jira_docs}; (iii) incorpora flujo Kanban, control de dependencias, ruta crítica y alertas, que GAMS \cite{akram2024gams} y Nurzi y Ab Wahab \cite{nurzi2022task} no describen; y (iv) automatiza el bloqueo por precedencia, las alertas por impacto y la delegación de responsables y fechas. En contraste, \textbf{no es mejor} que las herramientas comerciales en sincronización en la nube multiusuario, autenticación criptográfica, portafolios multiproyecto ni aplicaciones móviles nativas, limitaciones derivadas del uso de un servidor local con archivos JSON. Asimismo, siguiendo la advertencia de Hussein \cite{hussein2021addressing}, muchos problemas de equipo obedecen a no comprender los puntos de vista ajenos y no solo a la falta de estructura, por lo que la herramienta apoya la coordinación sin sustituir la comunicación del grupo.
 
 \textbf{Impacto social.} Al eliminar barreras económicas y técnicas, el sistema promueve la transparencia en el reparto de responsabilidades y reduce conflictos derivados de mensajes confusos \cite{vilches2019limitaciones} e incertidumbre sobre prioridades \cite{hussein2021addressing} en grupos con recursos limitados.
 
@@ -455,7 +516,7 @@ Frente a las soluciones de la Tabla~\ref{tab:comparativa}, el prototipo ofrece v
 En correspondencia con los objetivos específicos planteados:
 \begin{itemize}
     \item \textbf{OE1 (cumplido):} se analizaron ocho requisitos (Tabla~\ref{tab:requisitos}) y se elaboró el modelo funcional de 15 actividades en tres macrofases (Fig.~\ref{fig:modelo_funcional}) junto con las reglas de bloqueo, ruta crítica y alertas.
-    \item \textbf{OE2 (cumplido):} se diseñó la arquitectura modular en tres capas (Fig.~\ref{fig:arquitectura_modulos}) con un núcleo puro de dominio basado en un DAG y algoritmos de aciclicidad, CPM y HLFET.
+    \item \textbf{OE2 (cumplido):} se diseñó la arquitectura modular en tres capas (Fig.~\ref{fig:arquitectura_modulos}) con un núcleo puro de dominio basado en un DAG y algoritmos de aciclicidad, ruta crítica y delegación automática (variante de HLFET).
     \item \textbf{OE3 (cumplido):} se implementó el prototipo web funcional en React, TypeScript y Node.js con persistencia JSON cubriendo el alcance de la Sección~\ref{sec:alcance}.
     \item \textbf{OE4 (cumplido):} se verificó el funcionamiento del sistema con 34/34 casos de prueba automatizados (100\%) aprobados en 8 suites de Vitest (Tabla~\ref{tab:casos_prueba}).
 \end{itemize}

@@ -174,5 +174,49 @@
     "duration_days": 1,
     "status": "Por hacer",
     "note": ""
+  },
+  {
+    "id": "task-e89ac190",
+    "project_id": "proj-60abd355",
+    "title": "Tarea A",
+    "assignee_id": null,
+    "start_date": "2026-12-14",
+    "due_date": "2026-12-18",
+    "duration_days": 4,
+    "status": "Por hacer",
+    "note": ""
+  },
+  {
+    "id": "task-d07cf8f0",
+    "project_id": "proj-60abd355",
+    "title": "Tarea B",
+    "assignee_id": null,
+    "start_date": "2026-12-18",
+    "due_date": "2026-12-18",
+    "duration_days": 4,
+    "status": "Bloqueadas",
+    "note": ""
+  },
+  {
+    "id": "task-464865fb",
+    "project_id": "proj-60abd355",
+    "title": "Tarea C",
+    "assignee_id": null,
+    "start_date": "2026-12-18",
+    "due_date": "2026-12-18",
+    "duration_days": 5,
+    "status": "Bloqueadas",
+    "note": ""
+  },
+  {
+    "id": "task-5f55aca0",
+    "project_id": "proj-60abd355",
+    "title": "Tarea D",
+    "assignee_id": null,
+    "start_date": "2026-12-14",
+    "due_date": "2026-12-18",
+    "duration_days": 3,
+    "status": "Por hacer",
+    "note": ""
   }
 ]
